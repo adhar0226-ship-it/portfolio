@@ -16,7 +16,7 @@
 
   <url>
     <loc>https://adhar0226-ship-it.github.io/portfolio/</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-30</lastmod>
 
     <!-- Logo (favicon, navbar, footer) -->
     <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/logo/logo.png</image:loc></image:image>
@@ -46,6 +46,7 @@
     <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/gpt.svg</image:loc></image:image>
     <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/helsinki.png</image:loc></image:image>
     <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/nsdc.png</image:loc></image:image>
+    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/m-land.png</image:loc></image:image>
     <!-- Awards -->
     <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/achievement/img1.jpg</image:loc></image:image>
     <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/achievement/img2.avif</image:loc></image:image>
