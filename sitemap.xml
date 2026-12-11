@@ -16,46 +16,46 @@
 
   <url>
     <loc>https://adhar0226-ship-it.github.io/portfolio/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-12</lastmod>
 
     <!-- Logo (favicon, navbar, footer) -->
     <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/logo/logo.png</image:loc></image:image>
     <!-- Hero portrait -->
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/person/me.png</image:loc></image:image>
+    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/person/me.webp</image:loc></image:image>
     <!-- About -->
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/placeholder/ph1.jpg</image:loc></image:image>
+    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/placeholder/ph1.webp</image:loc></image:image>
     <!-- Projects -->
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/project/portfolio.jpeg</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/project/cadence.jpeg</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/project/vault_chat.jpeg</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/project/stypendless.jpeg</image:loc></image:image>
+    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/project/portfolio.webp</image:loc></image:image>
+    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/project/cadence.webp</image:loc></image:image>
+    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/project/vault_chat.webp</image:loc></image:image>
+    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/project/stypendless.webp</image:loc></image:image>
     <!-- Gallery -->
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/moment/ws_vibes.jpg</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/moment/setup.jpg</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/moment/c_night.jpg</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/moment/code_coffee.jpg</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/moment/bts.jpg</image:loc></image:image>
+    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/moment/ws_vibes.webp</image:loc></image:image>
+    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/moment/setup.webp</image:loc></image:image>
+    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/moment/c_night.webp</image:loc></image:image>
+    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/moment/code_coffee.webp</image:loc></image:image>
+    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/moment/bts.webp</image:loc></image:image>
        <!-- Certifications -->
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/isro.png</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/nasa.svg</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/microsoft.svg</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/ernst.svg</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/cisco.png</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/anthropic.svg</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/365ds.jpg</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/gpt.svg</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/helsinki.png</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/nsdc.png</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/m-land.svg</image:loc></image:image>
+    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/isro.webp</image:loc></image:image>
+    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/nasa.webp</image:loc></image:image>
+    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/microsoft.webp</image:loc></image:image>
+    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/ernst.webp</image:loc></image:image>
+    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/cisco.webp</image:loc></image:image>
+    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/anthropic.webp</image:loc></image:image>
+    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/365ds.webp</image:loc></image:image>
+    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/gpt.webp</image:loc></image:image>
+    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/helsinki.webp</image:loc></image:image>
+    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/nsdc.webp</image:loc></image:image>
+    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/m-land.webp</image:loc></image:image>
     <!-- Awards -->
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/achievement/img1.jpg</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/achievement/img2.avif</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/achievement/img3.avif</image:loc></image:image>
+    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/achievement/img1.webp</image:loc></image:image>
+    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/achievement/img2.webp</image:loc></image:image>
+    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/achievement/img3.webp</image:loc></image:image>
     <!-- Blog -->
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/blog/img1.png</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/blog/img2.avif</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/blog/img3.jpeg</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/blog/img4.jpg</image:loc></image:image>
+    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/blog/img1.webp</image:loc></image:image>
+    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/blog/img2.webp</image:loc></image:image>
+    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/blog/img3.webp</image:loc></image:image>
+    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/blog/img4.webp</image:loc></image:image>
   </url>
 
     <url>
