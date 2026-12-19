@@ -139,9 +139,16 @@
 
 <body>
 
+<noscript><style>.reveal,.timeline-item{opacity:1 !important}#loader{display:none !important}.hero h1 .name .char{opacity:1 !important;transform:none !important}</style></noscript>
+
 <!-- ====================== LOADING SCREEN ====================== -->
 <div id="loader" aria-hidden="true">
-  <div class="loader-logo">AD</div>
+  <div class="loader-logo">
+    <svg viewBox="0 0 120 64" fill="none" stroke="url(#skillGrad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path pathLength="1" d="M6 58 L30 6 L54 58 M15 40 H45"/>
+      <path pathLength="1" d="M70 6 V58 H84 C106 58 114 46 114 32 C114 18 106 6 84 6 Z"/>
+    </svg>
+  </div>
   <div class="loader-bar"></div>
   <div class="loader-text">Crafting perfection</div>
 </div>
@@ -158,6 +165,10 @@
 <div class="cursor-dot" aria-hidden="true"></div>
 <div class="cursor-ring" aria-hidden="true"></div>
 <div class="mouse-glow" aria-hidden="true"></div>
+
+<!-- Scroll progress + section rail -->
+<div class="scroll-progress" aria-hidden="true"><span id="scrollBar"></span></div>
+<nav class="rail" id="rail" aria-label="Page sections"></nav>
 
 <!-- ====================== NAVIGATION ====================== -->
 <nav class="nav" id="nav" aria-label="Primary">
@@ -177,7 +188,7 @@
   </ul>
   <div class="nav-cta">
     <a href="#contact" class="btn btn-primary btn-sm magnetic">Let's Talk</a>
-    <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
+    <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
       <span></span>
     </button>
   </div>
@@ -196,7 +207,7 @@
   <div class="mobile-socials">
 
     <!-- UPDATE: your social profile URLs -->
-    <a href="https://github.com/adhar0226-ship-it" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>/
+    <a href="https://github.com/adhar0226-ship-it" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
     <a href="https://www.linkedin.com/in/abhigyan-dhar-b37068423/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
     <!-- <a href="#" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a> -->
     <!-- <a href="#" target="_blank" rel="noopener noreferrer" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a> -->
@@ -219,8 +230,8 @@
         <span class="first reveal">Hello, I'm</span>
         <span class="name" id="heroName">
           <!-- UPDATE: name letters auto-populated by JS, or just edit textContent below -->
-          <span class="char" style="animation-delay:.05s">A</span><span class="char" style="animation-delay:.1s">b</span><span class="char" style="animation-delay:.15s">h</span><span class="char" style="animation-delay:.2s">i</span><span class="char" style="animation-delay:.25s">g</span><span class="char" style="animation-delay:.3s">y</span><span class="char" style="animation-delay:.35s">a</span><span class="char" style="animation-delay:.4s">n</span>
-          &nbsp;<span class="char" style="animation-delay:.5s">D</span><span class="char" style="animation-delay:.55s">h</span><span class="char" style="animation-delay:.6s">a</span><span class="char" style="animation-delay:.6s">r</span>
+          <span class="word"><span class="char" style="animation-delay:.05s">A</span><span class="char" style="animation-delay:.1s">b</span><span class="char" style="animation-delay:.15s">h</span><span class="char" style="animation-delay:.2s">i</span><span class="char" style="animation-delay:.25s">g</span><span class="char" style="animation-delay:.3s">y</span><span class="char" style="animation-delay:.35s">a</span><span class="char" style="animation-delay:.4s">n</span></span>
+          <span class="word"><span class="char" style="animation-delay:.5s">D</span><span class="char" style="animation-delay:.55s">h</span><span class="char" style="animation-delay:.6s">a</span><span class="char" style="animation-delay:.65s">r</span></span>
         </span>
       </h1>
 
@@ -265,6 +276,12 @@
       <div class="hero-portrait" id="portrait">
         <!-- UPDATE: replace src with your photo URL -->
         <img src="image/person/me.webp" loading="eager" alt="Abhigyan Dhar" />
+        <svg class="hud" id="hud" aria-hidden="true">
+          <g class="hud-ruler"><path class="rt-minor"/><path class="rt-major"/><path class="rt-mark"/></g>
+          <g class="hud-corners"><path/><path/><path/><path/></g>
+          <g class="hud-cross"><line class="hv"/><line class="hh"/><circle class="hc" r="7"/><circle class="hd" r="1.6"/></g>
+          <text class="hud-read"></text>
+        </svg>
       </div>
       <div class="hero-floating-icon f1" aria-hidden="true"><i class="fa-brands fa-html5"></i></div>
       <div class="hero-floating-icon f2" aria-hidden="true"><i class="fa-brands fa-js"></i></div>
@@ -273,6 +290,11 @@
       <div class="hero-floating-icon f5" aria-hidden="true"><i class="fa-solid fa-bolt"></i></div>
     </div>
   </div>
+
+  <a href="#about" class="scroll-cue" aria-label="Scroll to About">
+    <svg viewBox="0 0 24 40" width="20" height="34" aria-hidden="true"><rect x="1" y="1" width="22" height="38" rx="11"/><circle class="wheel" cx="12" cy="12" r="2.5"/></svg>
+    <span>Scroll</span>
+  </a>
 </header>
 
 <!-- ====================== ABOUT ====================== -->
@@ -376,6 +398,11 @@
       <button class="skill-tab" data-cat="lang">Languages</button>
       <button class="skill-tab" data-cat="soft">Soft Skills</button>
     </div>
+
+    <div class="skills-layout">
+      <figure class="skills-radar reveal" id="skillsRadar" aria-label="Skill radar chart"></figure>
+
+      <div class="skills-panels">
 
     <!-- Technical -->
     <div class="skills-grid" data-group="tech">
@@ -506,6 +533,9 @@
       <div class="soft-skill glass reveal"><i class="fa-solid fa-comments"></i><span>Communication</span></div>
       <div class="soft-skill glass reveal delay-1"><i class="fa-solid fa-fire"></i><span>Strong Willpower</span></div>
     </div>
+
+      </div>
+    </div>
   </div>
 </section>
 
@@ -574,7 +604,6 @@
         </div>
       </div>
 
-      </div>
     </div>
   </div>
 </section>
@@ -744,11 +773,11 @@
     </div>
 
     <div class="gallery-grid">
-      <div class="gallery-item reveal"><img src="image/moment/ws_vibes.webp" alt="Workspace vibes" loading="lazy"/><div class="cap">Workspace vibes</div></div>
-      <div class="gallery-item reveal delay-1"><img src="image/moment/setup.webp" alt="Setup" loading="lazy"/><div class="cap">Setup</div></div>
-      <div class="gallery-item reveal delay-2"><img src="image/moment/c_night.webp" alt="Coding night" loading="lazy"/><div class="cap">Coding nights</div></div>
-      <div class="gallery-item reveal delay-3"><img src="image/moment/code_coffee.webp" alt="Coffee + code" loading="lazy"/><div class="cap">Coffee + code</div></div>
-      <div class="gallery-item reveal delay-4"><img src="image/moment/bts.webp" alt="Behind the scenes" loading="lazy"/><div class="cap">Behind the scenes</div></div>
+      <div class="gallery-item reveal" tabindex="0" role="button" aria-label="Open image: Workspace vibes"><img src="image/moment/ws_vibes.webp" alt="Workspace vibes" loading="lazy"/><div class="cap">Workspace vibes</div></div>
+      <div class="gallery-item reveal delay-1" tabindex="0" role="button" aria-label="Open image: Setup"><img src="image/moment/setup.webp" alt="Setup" loading="lazy"/><div class="cap">Setup</div></div>
+      <div class="gallery-item reveal delay-2" tabindex="0" role="button" aria-label="Open image: Coding nights"><img src="image/moment/c_night.webp" alt="Coding night" loading="lazy"/><div class="cap">Coding nights</div></div>
+      <div class="gallery-item reveal delay-3" tabindex="0" role="button" aria-label="Open image: Coffee and code"><img src="image/moment/code_coffee.webp" alt="Coffee + code" loading="lazy"/><div class="cap">Coffee + code</div></div>
+      <div class="gallery-item reveal delay-4" tabindex="0" role="button" aria-label="Open image: Behind the scenes"><img src="image/moment/bts.webp" alt="Behind the scenes" loading="lazy"/><div class="cap">Behind the scenes</div></div>
     </div>
   </div>
 </section>
@@ -827,11 +856,11 @@
         </div>
       </div>
 
-       <div class="cert-card glass reveal delay-1">
+      <div class="cert-card glass reveal delay-1">
         <div class="cert-badge"><img src="image/com_logo/google.webp" alt="Google Logo"/></div>
         <div>
           <h5>
-            <ul>
+            <ul class="cert-list">
               <li>Google AI Essentials</li>
               <li>Google Prompting Essentials</li>
             </ul>
@@ -842,8 +871,8 @@
       </div>
        
       <div class="cert-card glass reveal delay-2">
-        <div class="cert-badge" style="background-color: white"><img src="image/com_logo/IICT.webp" alt="IICT Logo"/></div>
-        <div class="cert-badge" style="background-color: white"><img src="image/com_logo/AISH.webp" alt="AI Skills House Logo"/></div>
+        <div class="cert-badge"><img src="image/com_logo/IICT.webp" alt="IICT Logo"/></div>
+        <div class="cert-badge"><img src="image/com_logo/AISH.webp" alt="AI Skills House Logo"/></div>
         <div>
           <h5>AI Readiness</h5>
           <div class="issuer">IICT & AI Skills House</div>
@@ -851,8 +880,8 @@
         </div>
       </div>
        
-      <div class="cert-card glass reveal-3">
-        <div class="cert-badge" style="background-color: white"><img src="image/com_logo/nasa.webp" alt="NASA Logo"/></div>
+      <div class="cert-card glass reveal delay-1">
+        <div class="cert-badge"><img src="image/com_logo/nasa.webp" alt="NASA Logo"/></div>
         <div>
           <h5>Fundamentals of Remote Sensing</h5>
           <div class="issuer">NASA</div>
@@ -860,9 +889,9 @@
         </div>
       </div>
        
-      <div class="cert-card glass reveal delay">
-        <div class="cert-badge" style="background-color: white"><img src="image/com_logo/microsoft.webp" alt="Microsoft Logo"/></div>
-        <div class="cert-badge" style="background-color: white"><img src="image/com_logo/ernst.webp" alt="EY Logo"/></div>
+      <div class="cert-card glass reveal delay-2">
+        <div class="cert-badge"><img src="image/com_logo/microsoft.webp" alt="Microsoft Logo"/></div>
+        <div class="cert-badge"><img src="image/com_logo/ernst.webp" alt="EY Logo"/></div>
         <div>
           <h5>AI Skills Passport</h5>
           <div class="issuer">Microsoft and EY</div>
@@ -870,7 +899,7 @@
         </div>
       </div>
 
-        <div class="cert-card glass reveal-1">
+        <div class="cert-card glass reveal delay-3">
         <div class="cert-badge"><img src="image/com_logo/cisco.webp" alt="Cisco Logo"/></div>
         <div>
           <h5>Introduction to Modern AI</h5>
@@ -879,36 +908,32 @@
         </div>
       </div>
        
-      <div class="cert-card glass reveal delay-2">
-        <div class="cert-badge" style="background-color: white"><img src="image/com_logo/anthropic.webp" alt="Anthropic Logo"/></div>
+      <div class="cert-card glass reveal">
+        <div class="cert-badge"><img src="image/com_logo/anthropic.webp" alt="Anthropic Logo"/></div>
         <div>
-          <h5>
-            <ul>
-              <li>Claude 101</li>
-              <li>Claude Code 101</li>
-              <li>AI Fluency: Framework & Foundations</li>
-            </ul>
-          </h5>
+          <ul class="cert-list">
+            <li>Claude 101</li>
+            <li>Claude Code 101</li>
+            <li>AI Fluency: Framework & Foundations</li>
+          </ul>
           <div class="issuer">Anthropic</div>
           <div class="yr">2026</div>
         </div>
       </div>
 
-      <div class="cert-card glass reveal delay-3">
+      <div class="cert-card glass reveal delay-1">
         <div class="cert-badge"><img src="image/com_logo/365ds.webp" alt="365 Data Science Logo"/></div>
         <div>
-          <h5>
-            <ul>
-              <li>Intro to AI</li>
-              <li>Intro to Claude Code for Data Analysis</li>
-            </ul>
-          </h5>
+          <ul class="cert-list">
+            <li>Intro to AI</li>
+            <li>Intro to Claude Code for Data Analysis</li>
+          </ul>
           <div class="issuer">365 Data Science</div>
           <div class="yr">2026</div>
         </div>
       </div>
        
-      <div class="cert-card glass reveal delay">
+      <div class="cert-card glass reveal delay-2">
         <div class="cert-badge"><img src="image/com_logo/gpt.webp" alt="OpenAI Logo"/></div>
         <div>
           <h5>Applied AI Foundations</h5>
@@ -917,7 +942,7 @@
         </div>
       </div>
 
-      <div class="cert-card glass reveal delay-1">
+      <div class="cert-card glass reveal delay-3">
         <div class="cert-badge"><img src="image/com_logo/helsinki.webp" alt="University of Helsinki Logo"/></div>
         <div>
           <h5>Elements of AI: Introduction to Artificial Intelligence</h5>
@@ -926,7 +951,7 @@
         </div>
       </div>
 
-      <div class="cert-card glass reveal delay-2">
+      <div class="cert-card glass reveal">
       <div class="cert-badge"><img src="image/com_logo/m-land.webp" alt="University of Maryland Logo"/></div>
       <div>
         <h5>AI and Career Empowerment</h5>
@@ -935,7 +960,7 @@
       </div>
     </div>
 
-    <div class="cert-card glass reveal delay-3">
+    <div class="cert-card glass reveal delay-1">
       <div class="cert-badge"><img src="image/com_logo/nsdc.webp" alt="NSDC Logo"/></div>
       <div>
         <h5>Web Design & Development</h5>
@@ -1098,8 +1123,27 @@
           <!-- <a href="#" target="_blank" rel="noopener noreferrer" class="social-icon magnetic" aria-label="Telegram"><i class="fa-brands fa-telegram"></i></a> -->
         </div>
 
-        <div class="map-wrap" aria-label="Location map placeholder">
+        <div class="map-wrap" id="mapWrap" aria-label="Location radar: India, IST">
+          <div class="radar-beam" id="radarBeam" aria-hidden="true"></div>
+          <svg class="radar" id="radar" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <g id="radarScope">
+              <g class="radar-rings">
+                <circle cx="200" cy="100" r="28"/><circle cx="200" cy="100" r="58"/>
+                <circle cx="200" cy="100" r="88"/><circle cx="200" cy="100" r="118"/>
+                <circle cx="200" cy="100" r="150"/>
+              </g>
+              <g class="radar-axes"><path d="M200 -60 V260 M40 100 H360"/></g>
+            </g>
+            <g id="radarBlips"></g>
+            <g class="radar-fx" id="radarFx"></g>
+            <g id="radarPings"></g>
+          </svg>
           <div class="pin"></div>
+          <div class="map-hud">
+            <span class="map-k">India · IST</span>
+            <span class="map-t" id="mapClock">--:--:--</span>
+            <span class="map-s" id="mapStatus"></span>
+          </div>
         </div>
       </div>
 
