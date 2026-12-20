@@ -1323,7 +1323,7 @@ $('#hireMeBtn')?.addEventListener('click', (e) => {
       trace('M1200 120H1010L970 80H800L770 110H600', [600, 110], 4.8, 1.2) +
       trace('M0 230H120L150 260H300', [300, 260], 3.6, .6) +
       trace('M1200 640H1060L1030 610H900', [900, 610], 3.8, 2) +
-      '<path class="m" d="M140 662v16M1060 662v16M140 670H1060"/><text class="txt" x="600" y="660" text-anchor="middle">TOLERANCE ±0 PX · 1:1</text>' +
+      '<path class="m" d="M140 662v16M1060 662v16M140 670H1060"/>' +
       '<path class="m" d="M1166 130h14M1166 570h14M1173 130V570"/>' +
       '<path class="m" d="M28 40h24M40 28v24M1148 40h24M1160 28v24M28 660h24M40 648v24M1148 660h24M1160 648v24"/></g></svg>';
     put('home', 'sx-bg', svg);
