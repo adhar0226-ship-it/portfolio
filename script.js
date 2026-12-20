@@ -1423,3 +1423,654 @@ $('#hireMeBtn')?.addEventListener('click', (e) => {
   window.addEventListener('resize', kick);
   kick();
 })();
+
+/* =========================================================
+   29. COOL LAYER  (additive - paste at the VERY END of script.js)
+   Injects new interactive pieces into the existing sections.
+   No existing markup, style or script is changed, and nothing
+   inside your commented-out blocks is touched.
+   Needs style-addon.css pasted at the end of style.css.
+   ========================================================= */
+(() => {
+  'use strict';
+
+  const q  = (s, c = document) => c.querySelector(s);
+  const qa = (s, c = document) => [...c.querySelectorAll(s)];
+  const RM    = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TOUCH = matchMedia('(hover: none), (pointer: coarse)').matches;
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const esc  = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const el = (tag, cls, html) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  };
+  const whenReady = (fn) => {
+    if (document.documentElement.classList.contains('ready')) fn();
+    else addEventListener('portfolio:ready', fn, { once: true });
+  };
+
+  /* ---------- reveal for everything this layer adds ---------- */
+  const rvIO = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add('cx-in'); rvIO.unobserve(e.target); }
+  }), { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+  const pending = [];
+  const rv = (n) => { n.classList.add('cx-rv'); pending.push(n); return n; };
+  whenReady(() => pending.forEach((n) => rvIO.observe(n)));
+
+  /* ---------- tiny toast ---------- */
+  let toastT;
+  const toast = (msg) => {
+    let t = q('.cx-toast');
+    if (!t) { t = el('div', 'cx-toast'); t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    t.textContent = msg;
+    requestAnimationFrame(() => t.classList.add('show'));
+    clearTimeout(toastT);
+    toastT = setTimeout(() => t.classList.remove('show'), 2200);
+  };
+
+  const copyText = async (txt) => {
+    try { await navigator.clipboard.writeText(txt); return true; }
+    catch (_) {
+      const t = el('textarea'); t.value = txt; t.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(t); t.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
+      t.remove(); return ok;
+    }
+  };
+
+  /* =====================================================
+     1. LOADER - boot log
+     ===================================================== */
+  (() => {
+    const loader = q('#loader'); if (!loader) return;
+    const lines = ['mount interface', 'load palette', 'warm up particles', 'ready'];
+    loader.appendChild(el('div', 'cx-boot', lines.map((t, i) =>
+      `<span style="--i:${i}"><b>&gt;</b>${t}<em>[ ok ]</em></span>`).join('')));
+  })();
+
+  /* =====================================================
+     2. MARQUEE - tech ticker under the hero
+     ===================================================== */
+  (() => {
+    const hero = q('header.hero'); if (!hero) return;
+    const items = [
+      ['fa-brands fa-html5', 'HTML5'], ['fa-brands fa-css3-alt', 'CSS3'], ['fa-brands fa-js', 'JavaScript'],
+      ['fa-brands fa-python', 'Python'], ['fa-solid fa-brain', 'AI Integration'], ['fa-solid fa-bug-slash', 'Debugging'],
+      ['fa-solid fa-globe', 'Website Building'], ['fa-solid fa-palette', 'UI / UX'],
+      ['fa-solid fa-bolt', 'Rapid Learning'], ['fa-solid fa-wand-magic-sparkles', 'Custom Solutions']
+    ];
+    const one = items.concat(items).map(([ic, t]) => `<span class="cx-item"><i class="${ic}"></i>${t}</span>`).join('');
+    const m = el('div', 'cx-marquee', `<div class="cx-track"><div class="cx-group">${one}</div><div class="cx-group" aria-hidden="true">${one}</div></div>`);
+    m.setAttribute('aria-hidden', 'true');
+    hero.after(m);
+  })();
+
+  /* =====================================================
+     3. HERO - glare follows the cursor over the portrait
+     ===================================================== */
+  (() => {
+    const por = q('#portrait');
+    if (!por || TOUCH) return;
+    por.addEventListener('pointermove', (e) => {
+      const r = por.getBoundingClientRect();
+      por.style.setProperty('--gx', (e.clientX - r.left) + 'px');
+      por.style.setProperty('--gy', (e.clientY - r.top) + 'px');
+    }, { passive: true });
+  })();
+
+  /* =====================================================
+     4. SECTION HEADS - ghost numerals + decoding eyebrows
+     ===================================================== */
+  (() => {
+    qa('.section-head').forEach((h, i) => h.setAttribute('data-cx-n', pad2(i + 1)));
+    if (RM) return;
+    const GL = '01<>/{}[]#$%*+=_~';
+    const run = (e) => {
+      const fin = e.dataset.cxTxt; let f = 0; const total = 18;
+      const id = setInterval(() => {
+        f++;
+        const shown = Math.floor(fin.length * f / total);
+        e.textContent = fin.split('').map((c, i) => (c === ' ' || i < shown) ? c : GL[(Math.random() * GL.length) | 0]).join('');
+        if (f >= total) { clearInterval(id); e.textContent = fin; }
+      }, 40);
+    };
+    const io = new IntersectionObserver((es) => es.forEach((x) => {
+      if (!x.isIntersecting) return;
+      io.unobserve(x.target);
+      setTimeout(() => run(x.target), 220);
+    }), { threshold: 0.9 });
+    qa('.eyebrow').forEach((e) => { e.dataset.cxTxt = e.textContent.trim(); io.observe(e); });
+  })();
+
+  /* =====================================================
+     5. ABOUT - the source-code card
+     ===================================================== */
+  (() => {
+    const grid = q('#about .about-grid'); if (!grid) return;
+    const L = [
+      '<span class="cx-c">// about.js - big dreams, built brick by brick</span>',
+      '<span class="cx-k">const</span> <span class="cx-v">abhigyan</span> = {',
+      '  <span class="cx-p">roles</span>: [<span class="cx-s">"Web Developer"</span>, <span class="cx-s">"AI Integrator"</span>],',
+      '  <span class="cx-p">mindset</span>: <span class="cx-s">"Average is the enemy."</span>,',
+      '  <span class="cx-p">stack</span>: [<span class="cx-s">"HTML5"</span>, <span class="cx-s">"CSS3"</span>, <span class="cx-s">"JavaScript"</span>, <span class="cx-s">"Python"</span>],',
+      '  <span class="cx-p">education</span>: <span class="cx-s">"Diploma in Electronics &amp; Telecommunication"</span>,',
+      '  <span class="cx-p">location</span>: <span class="cx-s">"India"</span>,',
+      '  <span class="cx-p">curious</span>: <span class="cx-b">true</span>,',
+      '  <span class="cx-p">openToWork</span>: <span class="cx-b">true</span>,',
+      '  <span class="cx-k">build</span>() { <span class="cx-k">return</span> <span class="cx-s">"brick by brick"</span>; }',
+      '};',
+      '',
+      '<span class="cx-v">abhigyan</span>.<span class="cx-k">build</span>(); <span class="cx-c">// "brick by brick"</span>'
+    ];
+    const card = rv(el('div', 'cx-code glass',
+      `<div class="cx-code-bar"><span class="cx-dots"><i></i><i></i><i></i></span><span class="cx-file">about.js</span>` +
+      `<button type="button" class="cx-copy" aria-label="Copy code"><i class="fa-regular fa-copy"></i><span>copy</span></button></div>` +
+      `<pre class="cx-pre" tabindex="0"><code>${L.map((l, i) => `<span class="cx-ln" style="--i:${i}">${l || ' '}</span>`).join('')}</code></pre>` +
+      `<div class="cx-code-foot"><span>UTF-8</span><span>JavaScript</span><span class="cx-live"><b></b>open to work</span></div>`));
+    grid.after(card);
+
+    const btn = q('.cx-copy', card), label = q('span', btn);
+    btn.addEventListener('click', async () => {
+      const ok = await copyText(qa('.cx-ln', card).map((n) => n.textContent).join('\n'));
+      btn.classList.toggle('done', ok);
+      label.textContent = ok ? 'copied' : 'press ctrl+c';
+      setTimeout(() => { btn.classList.remove('done'); label.textContent = 'copy'; }, 1600);
+    });
+  })();
+
+  /* =====================================================
+     6. SKILLS - CLI readout that follows the tabs
+     ===================================================== */
+  (() => {
+    const layout = q('.skills-layout'); if (!layout) return;
+    const panel = rv(el('div', 'cx-cli glass',
+      `<div class="cx-code-bar"><span class="cx-dots"><i></i><i></i><i></i></span><span class="cx-file">skills.sh</span><span class="cx-cmd"></span></div><div class="cx-cli-body"></div>`));
+    layout.after(panel);
+    const body = q('.cx-cli-body', panel), cmd = q('.cx-cmd', panel);
+
+    const render = () => {
+      const tab = q('.skill-tab.active'), cat = tab ? tab.dataset.cat : 'tech';
+      const g = q(`[data-group="${cat}"]`); if (!g) return;
+      let rows;
+      if (cat === 'soft') {
+        rows = qa('.soft-skill span', g).map((s) => `<div class="cx-row cx-soft"><span class="cx-n"><b>✓</b>${esc(s.textContent)}</span></div>`);
+      } else {
+        rows = qa('.skill-card', g)
+          .map((c) => ({ n: q('.skill-name', c).textContent, p: +q('.fill', c).dataset.pct }))
+          .sort((a, b) => b.p - a.p)
+          .map((r, i) => `<div class="cx-row" style="--i:${i}"><span class="cx-n">${esc(r.n)}</span><span class="cx-bar"><i style="--p:${r.p}%"></i></span><span class="cx-pc">${r.p}%</span></div>`);
+      }
+      cmd.textContent = cat === 'soft' ? `$ skills --group ${cat}` : `$ skills --group ${cat} --sort desc`;
+      body.classList.toggle('soft', cat === 'soft');
+      const seen = panel.classList.contains('cx-in');
+      panel.classList.remove('cx-in'); void panel.offsetWidth;
+      body.innerHTML = rows.join('');
+      if (seen) panel.classList.add('cx-in');
+    };
+    qa('.skill-tab').forEach((t) => t.addEventListener('click', render));
+    render();
+  })();
+
+  /* =====================================================
+     7. JOURNEY - every card gets a commit hash
+     ===================================================== */
+  (() => {
+    const hash = (s) => {
+      let h = 2166136261;
+      for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+      return (h >>> 0).toString(16).padStart(8, '0').slice(0, 7);
+    };
+    qa('.timeline-item').forEach((it, i) => {
+      const d = q('.timeline-date', it), t = q('h4', it);
+      if (!d || !t) return;
+      d.after(el('span', 'cx-hash' + (i === 0 ? ' head' : ''),
+        `<i class="fa-solid fa-code-commit"></i>${hash(t.textContent + d.textContent)}${i === 0 ? '<em>HEAD → main</em>' : ''}`));
+    });
+  })();
+
+  /* =====================================================
+     8. CARDS - hover edge light, service numbers
+     (prepended so :last-child rules on .cert-card keep working)
+     ===================================================== */
+  (() => {
+    qa('#services .service-card, .project-card, .award-card, .cert-card, .blog-card')
+      .forEach((c) => c.prepend(el('i', 'cx-edge')));
+    qa('#services .service-card').forEach((c, i) => c.append(el('span', 'cx-idx', pad2(i + 1))));
+  })();
+
+  /* =====================================================
+     9. PROJECTS - browser chrome + status on each thumbnail
+     ===================================================== */
+  (() => {
+    qa('.project-card').forEach((card) => {
+      const th = q('.project-thumb', card); if (!th) return;
+      const a = q('.project-actions a[href]', card);
+      let host = '', live = false;
+      if (a) { try { host = new URL(a.href).host; live = true; } catch (_) {} }
+      if (!live) {
+        const p = qa('.project-body p', card).find((x) => /^\*.+\*$/.test(x.textContent.trim()));
+        host = p ? p.textContent.replace(/\*/g, '').trim().toLowerCase() : 'in progress';
+      }
+      th.append(el('div', 'cx-chrome',
+        `<span class="cx-dots"><i></i><i></i><i></i></span><span class="cx-url">${esc(host)}</span>` +
+        `<span class="cx-stat ${live ? 'live' : 'wip'}"><b></b>${live ? 'live' : 'building'}</span>`));
+    });
+  })();
+
+  /* =====================================================
+     10. GALLERY - frame counters
+     ===================================================== */
+  qa('.gallery-item').forEach((g, i) => g.setAttribute('data-cx-fn', 'IMG_' + String(i + 1).padStart(3, '0')));
+
+  /* =====================================================
+     11. CERTIFICATIONS - live grep
+     ===================================================== */
+  (() => {
+    const grid = q('.cert-grid'); if (!grid) return;
+    const cards = qa('.cert-card', grid); if (!cards.length) return;
+    const bar = rv(el('div', 'cx-grep',
+      `<label class="cx-prompt" for="cxGrep">$ grep -i</label>` +
+      `<input id="cxGrep" type="search" placeholder="ai, google, nasa…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Filter certifications">` +
+      `<span class="cx-count" aria-live="polite"></span>`));
+    const empty = el('p', 'cx-empty', 'no matches - try “ai” or “google”');
+    empty.hidden = true;
+    grid.before(bar); grid.after(empty);
+    const input = q('input', bar), count = q('.cx-count', bar);
+    const index = cards.map((c) => (c.textContent + ' ' + qa('img', c).map((i) => i.alt).join(' ')).toLowerCase().replace(/\s+/g, ' '));
+    const apply = () => {
+      const terms = input.value.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+      let n = 0;
+      cards.forEach((c, i) => {
+        const hit = !terms.length || terms.some((t) => index[i].includes(t));
+        c.classList.toggle('cx-off', !hit);
+        if (hit) n++;
+      });
+      count.textContent = `${n}/${cards.length}`;
+      empty.hidden = n > 0;
+    };
+    input.addEventListener('input', apply);
+    input.addEventListener('keydown', (e) => { if (e.key === 'Escape' && input.value) { input.value = ''; apply(); } });
+    apply();
+  })();
+
+  /* =====================================================
+     12. QUICK JUMP - command palette (Ctrl/Cmd + K, or "/")
+     ===================================================== */
+  const rain = () => {
+    if (RM) { toast('Rain skipped - reduced motion is on'); return; }
+    if (q('.cx-rain')) return;
+    const c = el('canvas', 'cx-rain'); c.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(c);
+    const ctx = c.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1);
+    const W = c.width = innerWidth * dpr, H = c.height = innerHeight * dpr;
+    const size = 16 * dpr, drops = Array.from({ length: Math.ceil(W / size) }, () => Math.random() * -40);
+    const chars = '01{}[]<>/=;$#abcdef';
+    const t0 = performance.now();
+    requestAnimationFrame(() => c.classList.add('show'));
+    const frame = (now) => {
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = 'rgba(0,0,0,.09)'; ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.font = `${size}px ui-monospace, Menlo, monospace`;
+      drops.forEach((y, i) => {
+        ctx.fillStyle = Math.random() > 0.96 ? '#C8CDCF' : '#8DB6B0';
+        ctx.fillText(chars[(Math.random() * chars.length) | 0], i * size, y * size);
+        drops[i] = (y * size > H && Math.random() > 0.975) ? 0 : y + 0.55;
+      });
+      if (now - t0 < 6500) requestAnimationFrame(frame);
+      else { c.classList.remove('show'); setTimeout(() => c.remove(), 700); }
+    };
+    requestAnimationFrame(frame);
+    toast('Wake up… the rain is on.');
+  };
+
+  (() => {
+    const go = (id) => () => {
+      const t = document.getElementById(id);
+      if (t) t.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
+    };
+    const secs = [
+      ['home', 'Home', 'fa-solid fa-house'], ['about', 'About', 'fa-solid fa-user'], ['skills', 'Skills', 'fa-solid fa-bolt'],
+      ['timeline', 'Journey', 'fa-solid fa-timeline'], ['services', 'Services', 'fa-solid fa-grip'], ['projects', 'Work', 'fa-solid fa-rocket'],
+      ['gallery', 'Gallery', 'fa-solid fa-image'], ['certifications', 'Certifications', 'fa-solid fa-certificate'],
+      ['awards', 'Awards', 'fa-solid fa-trophy'], ['blog', 'Blog', 'fa-solid fa-pen'], ['contact', 'Contact', 'fa-solid fa-envelope']
+    ].filter((s) => document.getElementById(s[0]));
+
+    const cmds = secs.map(([id, name, icon]) => ({ label: 'Go to ' + name, icon, tag: 'jump', kw: id, run: go(id) }));
+    cmds.push({ label: 'Hire me', icon: 'fa-solid fa-handshake', tag: 'jump', kw: 'contact talk work', run: go('contact') });
+
+    qa('.project-card').forEach((card) => {
+      const a = q('.project-actions a[href]', card), h = q('h4', card);
+      if (a && h) cmds.push({ label: 'Open ' + h.textContent.trim(), icon: 'fa-solid fa-up-right-from-square', tag: 'project', kw: 'project demo live', run: () => window.open(a.href, '_blank', 'noopener') });
+    });
+    [['GitHub', 'fa-brands fa-github'], ['LinkedIn', 'fa-brands fa-linkedin-in']].forEach(([n, icon]) => {
+      const a = q(`.hero-socials a[aria-label="${n}"]`);
+      if (a) cmds.push({ label: 'Open ' + n, icon, tag: 'link', kw: 'social profile', run: () => window.open(a.href, '_blank', 'noopener') });
+    });
+    cmds.push(
+      { label: 'Toggle ambient sound', icon: 'fa-solid fa-music', tag: 'action', kw: 'music audio mute', run: () => { const b = q('#musicToggle'); if (b) b.click(); } },
+      { label: 'Back to top', icon: 'fa-solid fa-arrow-up', tag: 'action', kw: 'scroll up', run: () => scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' }) },
+      { label: 'Copy page link', icon: 'fa-solid fa-link', tag: 'action', kw: 'share url', run: async () => { toast((await copyText(location.href.split('#')[0])) ? 'Link copied' : 'Could not copy link'); } },
+      { label: 'Run matrix rain', icon: 'fa-solid fa-terminal', tag: 'easter egg', kw: 'matrix konami fun', run: rain }
+    );
+
+    const mac = /Mac|iPhone|iPad/i.test((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '');
+    const pill = el('button', 'cx-pal-pill', `<i class="fa-solid fa-terminal"></i>Quick jump<kbd>${mac ? '⌘K' : 'Ctrl K'}</kbd>`);
+    pill.type = 'button'; pill.setAttribute('aria-label', 'Open quick jump');
+    document.body.appendChild(pill);
+    whenReady(() => pill.classList.add('cx-on'));
+
+    const pal = el('div', 'cx-pal',
+      `<div class="cx-pal-box" role="dialog" aria-modal="true" aria-label="Quick jump">` +
+      `<div class="cx-pal-in"><i class="fa-solid fa-angle-right"></i><input type="text" placeholder="Jump to a section, open a project…" autocomplete="off" spellcheck="false" aria-label="Search commands" role="combobox" aria-expanded="true" aria-controls="cxPalList"></div>` +
+      `<ul class="cx-pal-list" id="cxPalList" role="listbox"></ul>` +
+      `<div class="cx-pal-foot"><span>↑↓ navigate</span><span>↵ select</span><span>esc close</span></div></div>`);
+    pal.inert = true;
+    document.body.appendChild(pal);
+    const input = q('input', pal), list = q('.cx-pal-list', pal);
+    let shown = [], sel = 0, opener = null;
+
+    const score = (needle, hay) => {
+      needle = needle.toLowerCase(); hay = hay.toLowerCase();
+      if (!needle) return 1;
+      const at = hay.indexOf(needle); if (at >= 0) return 100 - at;
+      let k = 0, s = 0;
+      for (const ch of hay) if (ch === needle[k]) { k++; s++; }
+      return k === needle.length ? s : 0;
+    };
+    const render = () => {
+      const v = input.value.trim();
+      shown = cmds.map((c) => ({ c, s: score(v, c.label + ' ' + c.kw) })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s).map((x) => x.c);
+      list.innerHTML = shown.length
+        ? shown.map((c, i) => `<li role="presentation"><button type="button" role="option" class="cx-pal-item" id="cxOpt${i}" data-i="${i}" aria-selected="${i === 0}"><i class="${c.icon}"></i><span>${esc(c.label)}</span><small>${c.tag}</small></button></li>`).join('')
+        : `<li class="cx-pal-none">Nothing matches “${esc(v)}”</li>`;
+      sel = 0;
+      input.setAttribute('aria-activedescendant', shown.length ? 'cxOpt0' : '');
+    };
+    const setSel = (i) => {
+      const its = qa('.cx-pal-item', list); if (!its.length) return;
+      sel = (i + its.length) % its.length;
+      its.forEach((b, k) => b.setAttribute('aria-selected', k === sel));
+      its[sel].scrollIntoView({ block: 'nearest' });
+      input.setAttribute('aria-activedescendant', its[sel].id);
+    };
+    const isOpen = () => pal.classList.contains('show');
+    const open = () => {
+      if (isOpen() || q('.lightbox.show') || q('.mobile-menu.open')) return;
+      opener = document.activeElement;
+      input.value = ''; render();
+      pal.inert = false; pal.classList.add('show');
+      document.body.classList.add('menu-open');
+      input.focus();
+    };
+    const close = () => {
+      if (!isOpen()) return;
+      pal.classList.remove('show'); pal.inert = true;
+      document.body.classList.remove('menu-open');
+      if (opener && opener.focus) opener.focus();
+    };
+    const choose = (i) => { const c = shown[i]; if (!c) return; close(); setTimeout(c.run, 140); };
+
+    pill.addEventListener('click', open);
+    input.addEventListener('input', render);
+    list.addEventListener('click', (e) => { const b = e.target.closest('.cx-pal-item'); if (b) choose(+b.dataset.i); });
+    list.addEventListener('pointermove', (e) => {
+      const b = e.target.closest('.cx-pal-item');
+      if (b && +b.dataset.i !== sel) {
+        qa('.cx-pal-item', list).forEach((x, k) => x.setAttribute('aria-selected', k === +b.dataset.i));
+        sel = +b.dataset.i;
+      }
+    });
+    pal.addEventListener('pointerdown', (e) => { if (e.target === pal) close(); });
+    pal.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); setSel(sel + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setSel(sel - 1); }
+      else if (e.key === 'Enter') { e.preventDefault(); choose(sel); }
+      else if (e.key === 'Tab') { e.preventDefault(); input.focus(); }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { close(); return; }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); isOpen() ? close() : open(); return; }
+      const t = e.target;
+      const typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+      if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); open(); }
+    });
+  })();
+
+  /* =====================================================
+     13. EASTER EGG - Konami code
+     ===================================================== */
+  (() => {
+    const seq = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+    let i = 0;
+    addEventListener('keydown', (e) => {
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      i = k === seq[i] ? i + 1 : (k === seq[0] ? 1 : 0);
+      if (i === seq.length) { i = 0; rain(); }
+    });
+  })();
+
+  /* =====================================================
+     14. CONSOLE - a hello for people who look under the hood
+     ===================================================== */
+  console.log(
+    '%c Abhigyan Dhar %c looking under the hood? try Ctrl/Cmd + K, or the Konami code. ',
+    'background:#8DB6B0;color:#081A27;font:700 12px monospace;padding:4px 8px;border-radius:4px 0 0 4px',
+    'background:#081A27;color:#8DB6B0;font:12px monospace;padding:4px 8px;border-radius:0 4px 4px 0'
+  );
+})();
+
+
+
+
+
+
+/* =========================================================
+   30. COOL LAYER 2  (additive - paste at the VERY END of script.js,
+   AFTER script-addon.js). Needs style-addon-2.css.
+   No existing markup, style or script is changed.
+   ========================================================= */
+(() => {
+  'use strict';
+
+  const q  = (s, c = document) => c.querySelector(s);
+  const qa = (s, c = document) => [...c.querySelectorAll(s)];
+  const RM    = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TOUCH = matchMedia('(hover: none), (pointer: coarse)').matches;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const pad2  = (n) => String(n).padStart(2, '0');
+  const el = (tag, cls, html) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  };
+  const whenReady = (fn) => {
+    if (document.documentElement.classList.contains('ready')) fn();
+    else addEventListener('portfolio:ready', fn, { once: true });
+  };
+  const inView = (node, fn, threshold = 0.4) => {
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { io.unobserve(e.target); fn(e.target); }
+    }), { threshold });
+    io.observe(node);
+  };
+
+  /* =====================================================
+     1. LOADER - live percentage
+     ===================================================== */
+  (() => {
+    const loader = q('#loader'); if (!loader) return;
+    const pct = el('div', 'cx-pct', '0%');
+    loader.insertBefore(pct, q('.loader-text', loader) || null);
+    let v = 0, done = false;
+    const t = setInterval(() => { v += (92 - v) * 0.06; if (!done) pct.textContent = Math.round(v) + '%'; }, 50);
+    whenReady(() => { done = true; clearInterval(t); pct.textContent = '100%'; });
+  })();
+
+  /* =====================================================
+     2. BACKGROUND - the grid lights up around the cursor
+     ===================================================== */
+  (() => {
+    if (TOUCH || RM) return;
+    const g = el('div', 'cx-gridlit'); g.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(g);
+    let x = -999, y = -999, cx = x, cy = y, raf = 0;
+    const tick = () => {
+      cx += (x - cx) * 0.18; cy += (y - cy) * 0.18;
+      g.style.setProperty('--cx-x', cx.toFixed(1) + 'px');
+      g.style.setProperty('--cx-y', cy.toFixed(1) + 'px');
+      raf = (Math.abs(x - cx) > 0.5 || Math.abs(y - cy) > 0.5) ? requestAnimationFrame(tick) : 0;
+    };
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      if (cx < -900) { cx = e.clientX; cy = e.clientY; }
+      x = e.clientX; y = e.clientY;
+      if (!raf) raf = requestAnimationFrame(tick);
+    }, { passive: true });
+  })();
+
+  /* =====================================================
+     3. HERO - depth: the whole block drifts and fades as you scroll away
+     ===================================================== */
+  (() => {
+    const grid = q('.hero-grid');
+    if (!grid || TOUCH || RM) return;
+    let raf = 0;
+    const apply = () => {
+      raf = 0;
+      const y = scrollY, h = innerHeight;
+      if (y > h * 1.2) { grid.style.translate = ''; grid.style.opacity = ''; return; }
+      grid.style.translate = `0 ${(y * 0.12).toFixed(1)}px`;
+      grid.style.opacity = clamp(1 - y / (h * 0.85), 0, 1).toFixed(3);
+    };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(apply); }, { passive: true });
+    apply();
+  })();
+
+  /* =====================================================
+     4. TICKER - speeds up with your scroll speed
+     ===================================================== */
+  (() => {
+    const track = q('.cx-track');
+    if (!track || RM || !track.getAnimations) return;
+    let anim = null, last = scrollY, v = 0, raf = 0;
+    const loop = () => {
+      anim = anim || track.getAnimations()[0];
+      if (!anim) { raf = 0; return; }
+      v *= 0.92;
+      anim.playbackRate = 1 + Math.min(v / 6, 9);
+      if (v > 0.05) raf = requestAnimationFrame(loop);
+      else { anim.playbackRate = 1; raf = 0; }
+    };
+    addEventListener('scroll', () => {
+      const d = Math.abs(scrollY - last); last = scrollY;
+      v = Math.min(60, v * 0.6 + d);
+      if (!raf) raf = requestAnimationFrame(loop);
+    }, { passive: true });
+  })();
+
+  /* =====================================================
+     5. CERTIFICATIONS - stat chips that count up
+     ===================================================== */
+  (() => {
+    const grid = q('.cert-grid'); if (!grid) return;
+    const cards = qa('.cert-card', grid); if (!cards.length) return;
+    const certs = cards.reduce((n, c) => n + (qa('li', c).length || 1), 0);
+    const row = el('div', 'cx-chips',
+      `<span class="cx-chip"><b data-to="${certs}">0</b>certificates</span>` +
+      `<span class="cx-chip"><b data-to="${cards.length}">0</b>providers</span>`);
+    const anchor = q('.cx-grep') || grid;
+    anchor.before(row);
+    qa('b', row).forEach((b) => inView(b, () => {
+      const to = +b.dataset.to, t0 = performance.now(), dur = 1400;
+      const step = (now) => {
+        const t = Math.min((now - t0) / dur, 1);
+        b.textContent = Math.round(to * (1 - Math.pow(1 - t, 3)));
+        if (t < 1) requestAnimationFrame(step);
+      };
+      RM ? (b.textContent = to) : requestAnimationFrame(step);
+    }));
+  })();
+
+  /* =====================================================
+     6. GALLERY - 3D tilt on each photo + lightbox frame counter
+     ===================================================== */
+  (() => {
+    const items = qa('.gallery-item');
+    if (!TOUCH && !RM) items.forEach((g) => {
+      g.addEventListener('pointermove', (e) => {
+        const r = g.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        g.style.transform = `perspective(900px) rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg) translateY(-4px)`;
+      });
+      g.addEventListener('pointerleave', () => { g.style.transform = ''; });
+    });
+
+    const lb = q('.lightbox'); if (!lb || !items.length) return;
+    const img = q('img', lb), fig = q('figure', lb); if (!img || !fig) return;
+    const n = el('div', 'cx-lb-n'); fig.appendChild(n);
+    const upd = () => {
+      const i = items.findIndex((it) => { const s = q('img', it); return s && (s.currentSrc || s.src) === img.src; });
+      n.textContent = i < 0 ? '' : `${pad2(i + 1)} / ${pad2(items.length)}`;
+    };
+    new MutationObserver(upd).observe(img, { attributes: true, attributeFilter: ['src'] });
+  })();
+
+  /* =====================================================
+     7. AWARDS - click one for a confetti burst
+     ===================================================== */
+  (() => {
+    if (RM) return;
+    const colors = ['#8DB6B0', '#C8CDCF', '#5D8383'];
+    qa('.award-card').forEach((c) => c.addEventListener('click', (e) => {
+      for (let i = 0; i < 22; i++) {
+        const p = el('i', 'cx-conf'), s = 3 + Math.random() * 5;
+        p.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;width:${s}px;height:${s * (Math.random() > 0.5 ? 1 : 2.2)}px;background:${colors[i % 3]}`;
+        document.body.appendChild(p);
+        const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 110;
+        p.animate([
+          { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
+          { transform: `translate(${(Math.cos(a) * d).toFixed(0)}px,${(Math.sin(a) * d + 70).toFixed(0)}px) rotate(${(Math.random() * 540) | 0}deg)`, opacity: 0 }
+        ], { duration: 900 + Math.random() * 500, easing: 'cubic-bezier(.16,1,.3,1)' }).onfinish = () => p.remove();
+      }
+    }));
+  })();
+
+  /* =====================================================
+     8. CTA BAND - their own words, big, before Contact
+     ===================================================== */
+  (() => {
+    const contact = q('#contact'); if (!contact) return;
+    const band = el('section', 'cx-cta',
+      `<a href="#contact" class="cx-cta-link">` +
+      `<span class="cx-cta-k">// next up</span>` +
+      `<span class="cx-cta-t">Average is the enemy.</span>` +
+      `<span class="cx-cta-s">Start a conversation <i class="fa-solid fa-arrow-right"></i></span></a>`);
+    band.setAttribute('aria-label', 'Get in touch');
+    contact.before(band);
+  })();
+
+  /* =====================================================
+     9. FOOTER - giant wordmark
+     ===================================================== */
+  (() => {
+    const foot = q('footer.footer'); if (!foot) return;
+    const name = 'ABHIGYAN DHAR';
+    const mark = el('div', 'cx-mark', [...name].map((c) => `<span>${c === ' ' ? '&nbsp;' : c}</span>`).join(''));
+    mark.setAttribute('aria-hidden', 'true');
+    foot.appendChild(mark);
+  })();
+
+  /* =====================================================
+     10. TAB TITLE - a nudge when you switch away
+     ===================================================== */
+  (() => {
+    const base = document.title;
+    document.addEventListener('visibilitychange', () => {
+      document.title = document.hidden ? '_ come back soon' : base;
+    });
+  })();
+})();
