@@ -1133,3 +1133,14 @@ input,textarea,select{font-family:inherit}
   .sx .clip rect{width:190px}
   .sx-div i::after{display:none}
 }
+
+/* ===== SVG art: bigger on phones & tablets (add at the very END of style.css) ===== */
+@media (max-width:899px){
+  /* make room above each section heading for a proper-size illustration */
+  #about,#skills,#timeline,#services,#projects,#gallery,#certifications,#awards,#blog,#contact{padding-top:152px}
+  .sx{--w:min(190px,52vw);--sw:1.9;top:24px;opacity:1}
+  .sx-div{top:0}
+}
+@media (max-width:420px){
+  .sx{--w:min(170px,52vw);--sw:2.1}
+}
