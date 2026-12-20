@@ -18,7 +18,7 @@ A perfectionist with an engineer's mind.<br>I'm a person with big dreams, and I 
 
 ```python
 class Builder:
-    name = "Abhigyan DHar"
+    name = "Abhigyan Dhar"
     interests = ["Artificial Intelligence", "Machine Learning", "Software"]
     foundation = ["Python", "Electronics", "Problem Solving"]
     currently_exploring = [
