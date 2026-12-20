@@ -1144,3 +1144,502 @@ input,textarea,select{font-family:inherit}
 @media (max-width:420px){
   .sx{--w:min(170px,52vw);--sw:2.1}
 }
+
+/* =========================================================
+   COOL LAYER  (additive - paste at the VERY END of style.css)
+   Nothing above is modified. Same palette, same fonts, same
+   tokens (--sage, --silver, --muted-teal, --mono, --ease ...).
+   Every new class is prefixed  cx-  so nothing can collide.
+   ========================================================= */
+
+@property --cx-a{ syntax:'<angle>'; inherits:false; initial-value:0deg; }
+
+@keyframes cxBlink{50%{opacity:0}}
+@keyframes cxPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.35)}}
+@keyframes cxSpin{to{--cx-a:360deg}}
+@keyframes cxScroll{to{transform:translateX(-50%)}}
+@keyframes cxScan{0%{transform:translateY(-110%)}45%,100%{transform:translateY(300%)}}
+@keyframes cxLine{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+
+/* ---------- reveal used by every new block ---------- */
+.cx-rv{
+  opacity:0;translate:0 26px;
+  transition:opacity .8s var(--ease),translate .8s var(--ease-out),
+             border-color .35s var(--ease),box-shadow .35s var(--ease),transform .25s var(--ease);
+}
+.cx-rv.cx-in{opacity:1;translate:0 0}
+
+/* =========================================================
+   LOADER - boot log
+   ========================================================= */
+.cx-boot{
+  display:flex;flex-direction:column;gap:4px;min-width:210px;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--text-muted);
+}
+.cx-boot span{opacity:0;animation:cxLine .35s var(--ease-out) forwards;animation-delay:calc(var(--i) * .22s + .15s)}
+.cx-boot b{color:var(--sage);font-weight:400;margin-right:4px}
+.cx-boot em{font-style:normal;color:var(--sage);float:right;margin-left:18px}
+
+/* =========================================================
+   HERO - holographic scan + glare on the portrait
+   ========================================================= */
+.hero-portrait::before{
+  content:'';position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(240px circle at var(--gx,50%) var(--gy,30%),rgba(200,205,207,.2),transparent 62%);
+  opacity:0;transition:opacity .4s var(--ease);
+}
+.hero-portrait:hover::before{opacity:1}
+.hero-portrait::after{
+  content:'';position:absolute;left:0;right:0;top:0;height:38%;z-index:2;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(141,182,176,.14) 70%,rgba(200,225,220,.45) 99%,transparent 100%);
+  transform:translateY(-110%);animation:cxScan 6.5s var(--ease) infinite 2.2s;
+}
+
+/* =========================================================
+   MARQUEE - tech ticker between hero and about
+   ========================================================= */
+.cx-marquee{
+  position:relative;z-index:1;overflow:hidden;padding:15px 0;
+  border-block:1px solid var(--line);
+  background:linear-gradient(90deg,rgba(4,42,54,.55),rgba(8,26,39,.3),rgba(4,42,54,.55));
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);
+          mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);
+}
+.cx-track{display:flex;width:max-content;animation:cxScroll 60s linear infinite}
+.cx-marquee:hover .cx-track{animation-play-state:paused}
+.cx-group{display:flex;align-items:center;flex:none}
+.cx-item{
+  display:inline-flex;align-items:center;gap:10px;padding:0 22px;white-space:nowrap;
+  font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-dim);
+  transition:color .3s;
+}
+.cx-item i{color:var(--sage);font-size:14px}
+.cx-item::after{content:'/';margin-left:22px;color:var(--text-muted);opacity:.55}
+.cx-item:hover{color:var(--silver)}
+
+/* =========================================================
+   SECTION HEADS - ghost numerals (desktop only)
+   ========================================================= */
+@media (min-width:900px){
+  .section-head{position:relative}
+  .section-head[data-cx-n]::before{
+    content:attr(data-cx-n);position:absolute;left:-16px;top:-52px;z-index:-1;pointer-events:none;user-select:none;
+    font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:150px;line-height:1;letter-spacing:-.06em;
+    color:transparent;-webkit-text-stroke:1px rgba(141,182,176,.13);
+  }
+}
+
+/* =========================================================
+   SHARED - editor / terminal chrome
+   ========================================================= */
+.cx-code-bar{
+  display:flex;align-items:center;gap:12px;padding:12px 16px;
+  border-bottom:1px solid var(--line);background:rgba(8,26,39,.5);
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;color:var(--text-muted);
+}
+.cx-dots{display:inline-flex;gap:6px;flex:none}
+.cx-dots i{width:9px;height:9px;border-radius:50%;background:var(--muted-teal);opacity:.55}
+.cx-dots i:first-child{background:var(--sage);opacity:1}
+.cx-file{color:var(--text-dim)}
+.cx-cmd{color:var(--sage);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+
+/* =========================================================
+   ABOUT - the source-code card
+   ========================================================= */
+.cx-code{margin-top:20px;padding:0}
+.cx-copy{
+  margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;
+  border:1px solid rgba(141,182,176,.25);background:rgba(141,182,176,.06);color:var(--text-dim);
+  font-family:var(--mono);font-size:11px;letter-spacing:.06em;transition:color .3s,border-color .3s,background .3s;
+}
+.cx-copy:hover,.cx-copy.done{color:var(--sage);border-color:var(--sage);background:rgba(141,182,176,.12)}
+.cx-pre{
+  margin:0;padding:18px 16px;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  font-family:var(--mono);font-size:12.5px;line-height:1.9;color:var(--text-muted);counter-reset:cxln;tab-size:2;
+}
+.cx-pre code{font-family:inherit}
+.cx-ln{display:block;position:relative;white-space:pre;padding-left:36px;counter-increment:cxln}
+.cx-ln::before{
+  content:counter(cxln);position:absolute;left:0;width:20px;text-align:right;
+  color:var(--text-muted);opacity:.5;font-size:11px;
+}
+.cx-ln:last-child::after{
+  content:'';display:inline-block;width:7px;height:1em;margin-left:4px;vertical-align:text-bottom;
+  background:var(--sage);box-shadow:0 0 8px var(--sage);animation:cxBlink 1s steps(2) infinite;
+}
+.cx-code .cx-ln{opacity:0;translate:-10px 0}
+.cx-code.cx-in .cx-ln{
+  opacity:1;translate:0 0;
+  transition:opacity .45s var(--ease),translate .55s var(--ease-out);
+  transition-delay:calc(var(--i) * 70ms + .25s);
+}
+.cx-c{color:var(--text-muted);font-style:italic}
+.cx-k{color:var(--sage)}
+.cx-v{color:#E4E9EA}
+.cx-p{color:var(--silver)}
+.cx-s{color:#E4E9EA}
+.cx-b{color:var(--sage);text-shadow:0 0 10px rgba(141,182,176,.5)}
+.cx-code-foot{
+  display:flex;flex-wrap:wrap;gap:6px 18px;padding:9px 16px;border-top:1px solid var(--line);
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);
+}
+.cx-live{margin-left:auto;color:var(--sage)}
+.cx-live b{
+  display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:7px;vertical-align:middle;
+  background:var(--sage);box-shadow:0 0 8px var(--sage);animation:cxPulse 2s infinite;
+}
+@media (min-width:700px){
+  .cx-code{margin-top:28px}
+  .cx-pre{padding:22px 26px;font-size:13.5px}
+  .cx-code-bar,.cx-code-foot{padding-left:22px;padding-right:22px}
+}
+
+/* =========================================================
+   SKILLS - CLI readout
+   ========================================================= */
+.cx-cli{margin-top:24px;padding:0}
+.cx-cli-body{display:grid;gap:11px;padding:16px;font-family:var(--mono);font-size:12px}
+.cx-cli-body.soft{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.cx-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) 38px;align-items:center;gap:10px}
+.cx-soft{display:block}
+.cx-n{color:var(--silver);line-height:1.3}
+.cx-soft .cx-n b{color:var(--sage);margin-right:8px;font-weight:400}
+.cx-bar{height:8px;background:repeating-linear-gradient(90deg,rgba(141,182,176,.16) 0 6px,transparent 6px 9px)}
+.cx-bar i{
+  display:block;height:100%;width:var(--p);transform:scaleX(0);transform-origin:left;
+  background:repeating-linear-gradient(90deg,var(--sage) 0 6px,transparent 6px 9px);
+  filter:drop-shadow(0 0 4px rgba(141,182,176,.45));
+}
+.cx-cli.cx-in .cx-bar i{
+  transform:scaleX(1);transition:transform 1s var(--ease-out);transition-delay:calc(var(--i,0) * 70ms + .2s);
+}
+.cx-pc{text-align:right;color:var(--text-dim)}
+@media (min-width:700px){
+  .cx-cli-body{padding:20px 24px;font-size:13px}
+  .cx-row{grid-template-columns:minmax(0,210px) 1fr 44px;gap:16px}
+}
+
+/* =========================================================
+   JOURNEY - commit hashes
+   ========================================================= */
+.cx-hash{
+  display:block;margin:-4px 0 12px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--text-muted);
+}
+.cx-hash i{color:var(--sage);margin-right:5px}
+.cx-hash em{font-style:normal;color:var(--sage);margin-left:8px}
+.cx-hash.head{color:var(--text-dim)}
+
+/* =========================================================
+   CARD EDGE - a light that runs around the border on hover
+   ========================================================= */
+.cx-edge{
+  position:absolute;inset:0;z-index:3;padding:1.5px;border-radius:inherit;pointer-events:none;opacity:0;
+  background:conic-gradient(from var(--cx-a),transparent 0 65%,var(--sage) 90%,var(--silver) 98%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+          mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+          mask-composite:exclude;
+  transition:opacity .4s var(--ease);
+  animation:cxSpin 3.2s linear infinite;animation-play-state:paused;
+}
+:is(#services .service-card,.project-card,.award-card,.cert-card,.blog-card):hover > .cx-edge{
+  opacity:1;animation-play-state:running;
+}
+
+/* ---------- SERVICES - index numbers ---------- */
+.cx-idx{
+  position:absolute;top:18px;right:20px;z-index:2;
+  font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--text-muted);transition:color .3s;
+}
+#services .service-card:hover .cx-idx{color:var(--sage)}
+
+/* =========================================================
+   PROJECTS - browser chrome + live status over each thumbnail
+   ========================================================= */
+.cx-chrome{
+  position:absolute;top:10px;left:10px;right:10px;z-index:3;height:28px;padding:0 10px;
+  display:flex;align-items:center;gap:10px;pointer-events:none;
+  background:rgba(8,26,39,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  border:1px solid var(--line);border-radius:9px;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--text-dim);
+}
+.cx-chrome .cx-dots i{width:7px;height:7px}
+.cx-url{
+  flex:1;min-width:0;padding:2px 10px;border-radius:999px;background:rgba(141,182,176,.07);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.cx-stat{
+  display:inline-flex;align-items:center;gap:6px;flex:none;
+  font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--sage);
+}
+.cx-stat b{width:6px;height:6px;border-radius:50%;background:var(--sage);box-shadow:0 0 8px var(--sage)}
+.cx-stat.live b{animation:cxPulse 2s infinite}
+.cx-stat.wip{color:var(--text-muted)}
+.cx-stat.wip b{background:var(--muted-teal);box-shadow:none}
+
+/* =========================================================
+   GALLERY - viewfinder brackets + frame counter
+   ========================================================= */
+.gallery-item::before{
+  content:'';position:absolute;inset:10px;z-index:2;pointer-events:none;opacity:0;
+  background:
+    linear-gradient(var(--sage),var(--sage)) top left/14px 1px no-repeat,
+    linear-gradient(var(--sage),var(--sage)) top left/1px 14px no-repeat,
+    linear-gradient(var(--sage),var(--sage)) top right/14px 1px no-repeat,
+    linear-gradient(var(--sage),var(--sage)) top right/1px 14px no-repeat,
+    linear-gradient(var(--sage),var(--sage)) bottom left/14px 1px no-repeat,
+    linear-gradient(var(--sage),var(--sage)) bottom left/1px 14px no-repeat,
+    linear-gradient(var(--sage),var(--sage)) bottom right/14px 1px no-repeat,
+    linear-gradient(var(--sage),var(--sage)) bottom right/1px 14px no-repeat;
+  transition:opacity .35s var(--ease),inset .45s var(--ease-out);
+}
+.gallery-item:hover::before,.gallery-item:focus-visible::before{opacity:.9;inset:16px}
+.gallery-item::after{
+  content:attr(data-cx-fn);position:absolute;top:10px;left:10px;z-index:2;pointer-events:none;
+  padding:3px 9px;border-radius:999px;background:rgba(8,26,39,.65);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid var(--line);
+  font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--silver);
+}
+
+/* =========================================================
+   CERTIFICATIONS - grep box
+   ========================================================= */
+.cx-grep{
+  display:flex;align-items:center;gap:12px;max-width:560px;margin-bottom:18px;padding:5px 8px 5px 16px;border-radius:999px;
+  background:rgba(141,182,176,.05);border:1px solid rgba(141,182,176,.18);
+}
+.cx-grep:focus-within{border-color:var(--sage);box-shadow:0 0 0 4px rgba(141,182,176,.1)}
+.cx-prompt{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--sage);white-space:nowrap}
+.cx-grep input{
+  flex:1;min-width:0;padding:10px 0;background:none;border:0;outline:0;
+  color:var(--text);font-family:var(--mono);font-size:16px;-webkit-appearance:none;appearance:none;
+}
+.cx-grep input::placeholder{color:rgba(141,182,176,.4)}
+.cx-grep input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.cx-count{
+  flex:none;padding:6px 12px;border-radius:999px;background:rgba(141,182,176,.08);white-space:nowrap;
+  font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--text-dim);
+}
+.cx-off{display:none !important}
+.cx-empty{margin-top:18px;text-align:center;font-family:var(--mono);font-size:13px;letter-spacing:.06em;color:var(--text-muted)}
+.cx-empty[hidden]{display:none}
+
+/* =========================================================
+   AWARDS - foil sheen
+   ========================================================= */
+.award-img::before{
+  content:'';position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(115deg,transparent 35%,rgba(200,225,220,.26) 48%,rgba(141,182,176,.12) 52%,transparent 65%);
+  transform:translateX(-120%);transition:transform 1.1s var(--ease);
+}
+.award-card:hover .award-img::before{transform:translateX(120%)}
+
+/* =========================================================
+   BLOG - caret on the title, scanlines on the image
+   ========================================================= */
+.blog-content h4::after{content:'_';margin-left:3px;color:var(--sage);opacity:0}
+.blog-card:hover .blog-content h4::after{opacity:1;animation:cxBlink 1s steps(2) infinite}
+.blog-img{position:relative}
+.blog-img::after{
+  content:'';position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s;
+  background:repeating-linear-gradient(0deg,transparent 0 2px,rgba(4,14,22,.28) 2px 3px);
+}
+.blog-card:hover .blog-img::after{opacity:1}
+
+/* =========================================================
+   CONTACT - field underline that draws on focus
+   ========================================================= */
+.form-group::after{
+  content:'';position:absolute;left:12px;right:12px;bottom:0;height:2px;border-radius:2px;pointer-events:none;
+  background:var(--grad-accent);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease-out);
+}
+.form-group:focus-within::after{transform:scaleX(1)}
+
+/* =========================================================
+   QUICK JUMP - pill, palette, toast, rain
+   ========================================================= */
+.cx-pal-pill{
+  position:fixed;left:50%;bottom:28px;translate:-50% 0;z-index:90;display:none;align-items:center;gap:10px;
+  padding:9px 16px;border-radius:999px;background:rgba(8,26,39,.75);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(141,182,176,.25);
+  color:var(--text-dim);font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s,border-color .3s,background .3s,color .3s;
+}
+.cx-pal-pill.cx-on{opacity:1;visibility:visible}
+.cx-pal-pill:hover{background:rgba(141,182,176,.15);border-color:var(--sage);color:var(--silver)}
+.cx-pal-pill i{color:var(--sage)}
+.cx-pal-pill kbd{
+  padding:2px 7px;border-radius:6px;border:1px solid rgba(141,182,176,.3);background:rgba(141,182,176,.08);
+  font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--sage);
+}
+@media (min-width:960px){ .cx-pal-pill{display:inline-flex} }
+
+.cx-pal{
+  position:fixed;inset:0;z-index:300;display:grid;place-items:start center;padding:14vh 16px 16px;
+  background:rgba(4,14,22,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  opacity:0;visibility:hidden;transition:opacity .3s var(--ease),visibility .3s;
+}
+.cx-pal.show{opacity:1;visibility:visible}
+.cx-pal-box{
+  width:min(620px,100%);overflow:hidden;border-radius:var(--r-lg);
+  background:linear-gradient(160deg,rgba(4,42,54,.97),rgba(8,26,39,.97));
+  border:1px solid var(--line-strong);box-shadow:0 40px 100px rgba(0,0,0,.6);
+  transform:translateY(-12px) scale(.98);transition:transform .35s var(--ease-out);
+}
+.cx-pal.show .cx-pal-box{transform:none}
+.cx-pal-in{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.cx-pal-in i{color:var(--sage)}
+.cx-pal-in input{
+  flex:1;min-width:0;background:none;border:0;outline:0;color:var(--text);
+  font-family:var(--mono);font-size:16px;letter-spacing:.02em;
+}
+.cx-pal-in input::placeholder{color:rgba(141,182,176,.4)}
+.cx-pal-list{list-style:none;max-height:min(46vh,380px);overflow-y:auto;padding:8px}
+.cx-pal-item{
+  display:flex;align-items:center;gap:14px;width:100%;padding:11px 12px;border-radius:10px;text-align:left;
+  font-size:15px;color:var(--text);transition:background .2s;
+}
+.cx-pal-item i{width:20px;text-align:center;color:var(--sage)}
+.cx-pal-item small{
+  margin-left:auto;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted);
+}
+.cx-pal-item[aria-selected="true"]{background:rgba(141,182,176,.12);box-shadow:inset 2px 0 0 var(--sage)}
+.cx-pal-none{padding:22px 12px;text-align:center;font-family:var(--mono);font-size:13px;color:var(--text-muted)}
+.cx-pal-foot{
+  display:flex;gap:18px;flex-wrap:wrap;padding:10px 18px;border-top:1px solid var(--line);
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);
+}
+
+.cx-toast{
+  position:fixed;left:50%;bottom:84px;translate:-50% 12px;z-index:320;max-width:calc(100vw - 32px);
+  padding:10px 18px;border-radius:999px;text-align:center;pointer-events:none;
+  background:rgba(4,42,54,.95);border:1px solid var(--line-strong);color:var(--silver);
+  font-family:var(--mono);font-size:12px;letter-spacing:.06em;
+  opacity:0;visibility:hidden;transition:opacity .3s,translate .3s var(--ease-out),visibility .3s;
+}
+.cx-toast.show{opacity:1;visibility:visible;translate:-50% 0}
+
+.cx-rain{position:fixed;inset:0;width:100vw;height:100vh;z-index:250;pointer-events:none;opacity:0;transition:opacity .6s}
+.cx-rain.show{opacity:.85}
+
+/* =========================================================
+   REDUCED MOTION
+   ========================================================= */
+@media (prefers-reduced-motion:reduce){
+  .cx-track,.hero-portrait::after,.cx-edge,.cx-ln:last-child::after,.cx-stat b,.cx-live b,
+  .cx-boot span,.blog-card:hover .blog-content h4::after{animation:none !important}
+  .cx-boot span{opacity:1}
+  .cx-rv,.cx-code .cx-ln{opacity:1 !important;translate:none !important}
+  .cx-bar i{transform:scaleX(1) !important}
+}
+
+
+
+
+
+
+/* =========================================================
+   COOL LAYER 2  (additive - paste at the VERY END of style.css,
+   AFTER style-addon.css). Nothing above is modified.
+   Same palette, fonts and tokens. New classes start with  cx-
+   ========================================================= */
+
+/* ---------- LOADER - live percentage ---------- */
+.cx-pct{
+  font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--sage);
+  font-variant-numeric:tabular-nums;
+}
+
+/* ---------- HERO - satellites riding the two dashed rings ---------- */
+.hero-portrait-ring::before{
+  content:'';position:absolute;top:-4px;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;
+  background:var(--sage);box-shadow:0 0 12px var(--sage),0 0 26px rgba(141,182,176,.5);
+}
+.hero-portrait-ring.r2::before{
+  top:auto;bottom:-4px;background:var(--silver);box-shadow:0 0 10px var(--silver),0 0 22px rgba(200,205,207,.35);
+}
+.hero-grid{will-change:translate,opacity}
+
+/* ---------- BACKGROUND - the grid lights up around the cursor ---------- */
+.cx-gridlit{
+  position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(141,182,176,.3) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(141,182,176,.3) 1px,transparent 1px);
+  background-size:56px 56px;
+  -webkit-mask-image:radial-gradient(circle 190px at var(--cx-x,-999px) var(--cx-y,-999px),#000 0%,transparent 100%);
+          mask-image:radial-gradient(circle 190px at var(--cx-x,-999px) var(--cx-y,-999px),#000 0%,transparent 100%);
+}
+
+/* ---------- CERTIFICATIONS - stat chips ---------- */
+.cx-chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.cx-chip{
+  display:inline-flex;align-items:baseline;gap:9px;padding:8px 18px;border-radius:999px;
+  background:rgba(141,182,176,.06);border:1px solid rgba(141,182,176,.18);
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted);
+}
+.cx-chip b{
+  font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;letter-spacing:0;line-height:1;
+  color:var(--silver);font-variant-numeric:tabular-nums;
+}
+
+/* ---------- LIGHTBOX - frame counter ---------- */
+.cx-lb-n{font-family:var(--mono);font-size:11px;letter-spacing:.24em;color:var(--text-muted)}
+
+/* ---------- AWARDS - confetti burst ---------- */
+.cx-conf{position:fixed;z-index:9997;pointer-events:none;border-radius:1px}
+
+/* =========================================================
+   CTA BAND - the big statement before Contact
+   ========================================================= */
+.cx-cta{position:relative;padding:64px var(--pad-x) 8px;text-align:center}
+.cx-cta-link{display:block;max-width:var(--maxw);margin:0 auto}
+.cx-cta-k{
+  display:block;margin-bottom:16px;font-family:var(--mono);font-size:12px;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--sage);
+}
+.cx-cta-t{
+  display:block;font-family:'Space Grotesk',sans-serif;font-weight:700;line-height:1.02;letter-spacing:-.045em;
+  font-size:clamp(38px,10.5vw,148px);text-wrap:balance;padding-bottom:.06em;
+  color:transparent;-webkit-text-stroke:1px rgba(141,182,176,.5);
+  background:linear-gradient(90deg,var(--silver),var(--sage) 60%,var(--muted-teal)) no-repeat;
+  background-size:0% 100%;-webkit-background-clip:text;background-clip:text;
+  transition:background-size 1s var(--ease-out);
+}
+.cx-cta-link:hover .cx-cta-t,.cx-cta-link:focus-visible .cx-cta-t{background-size:100% 100%}
+.cx-cta-s{
+  display:inline-flex;align-items:center;gap:10px;margin-top:26px;padding:12px 26px;border-radius:999px;
+  background:rgba(141,182,176,.05);border:1px solid rgba(141,182,176,.25);color:var(--text);
+  font-size:15px;font-weight:500;transition:background .35s,border-color .35s,color .35s;
+}
+.cx-cta-s i{color:var(--sage);transition:transform .35s var(--ease)}
+.cx-cta-link:hover .cx-cta-s{background:rgba(141,182,176,.13);border-color:var(--sage)}
+.cx-cta-link:hover .cx-cta-s i{transform:translateX(6px)}
+@media (hover:none),(pointer:coarse){
+  .cx-cta-t{background-size:100% 100%;-webkit-text-stroke:0}
+}
+
+/* =========================================================
+   FOOTER - giant wordmark
+   ========================================================= */
+.cx-mark{
+  display:flex;justify-content:center;max-width:var(--maxw);margin:36px auto 0;
+  font-family:'Space Grotesk',sans-serif;font-weight:700;line-height:.9;letter-spacing:-.05em;
+  font-size:clamp(32px,10.4vw,140px);user-select:none;pointer-events:none;
+  -webkit-mask-image:linear-gradient(180deg,#000 30%,transparent);
+          mask-image:linear-gradient(180deg,#000 30%,transparent);
+}
+.cx-mark span{
+  color:transparent;-webkit-text-stroke:1px rgba(141,182,176,.3);pointer-events:auto;
+  transition:color .45s var(--ease),-webkit-text-stroke-color .45s,text-shadow .45s;
+}
+.cx-mark span:hover{
+  color:var(--sage);-webkit-text-stroke-color:var(--sage);text-shadow:0 0 34px rgba(141,182,176,.55);
+}
+
+/* ---------- REDUCED MOTION ---------- */
+@media (prefers-reduced-motion:reduce){
+  .cx-gridlit{display:none}
+  .cx-cta-t{transition:none}
+  .hero-grid{will-change:auto}
+}
