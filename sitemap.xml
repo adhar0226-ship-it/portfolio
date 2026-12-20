@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Sitemap for: https://adhar0226-ship-it.github.io/portfolio/
-  Upload to:   /portfolio/sitemap.xml (same folder as index.html)
+  Sitemap for: https://abhigyan-dhar.web.app/
+  Upload to:   /sitemap.xml (same folder as index.html)
 
   Single-page site: every section (#home, #about, #skills, #timeline, #services,
   #projects, #gallery, #certifications, #awards, #blog, #contact) lives on the
   one URL below. Search engines ignore #fragments, so they are not listed as
   separate entries (doing so would only create duplicates).
+
+  404.html is intentionally NOT listed: it carries "noindex" and should never
+  be submitted to search engines.
 
   Images are listed in the order they appear in index.html.
 -->
@@ -15,63 +18,66 @@
   xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 
   <url>
-    <loc>https://adhar0226-ship-it.github.io/portfolio/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <loc>https://abhigyan-dhar.web.app/</loc>
+    <lastmod>2026-12-20</lastmod>
 
     <!-- Logo (favicon, navbar, footer) -->
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/logo/logo.png</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/logo/logo.png</image:loc></image:image>
     <!-- Hero portrait -->
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/person/me.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/person/me.webp</image:loc></image:image>
     <!-- About -->
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/placeholder/ph1.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/placeholder/ph1.webp</image:loc></image:image>
     <!-- Projects -->
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/project/portfolio.webp</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/project/cadence.webp</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/project/vault_chat.webp</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/project/stypendless.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/project/portfolio.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/project/cadence.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/project/vault_chat.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/project/stypendless.webp</image:loc></image:image>
     <!-- Gallery -->
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/moment/ws_vibes.webp</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/moment/setup.webp</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/moment/c_night.webp</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/moment/code_coffee.webp</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/moment/bts.webp</image:loc></image:image>
-       <!-- Certifications -->
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/isro.webp</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/nasa.webp</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/microsoft.webp</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/ernst.webp</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/cisco.webp</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/anthropic.webp</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/365ds.webp</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/gpt.webp</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/helsinki.webp</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/nsdc.webp</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/com_logo/m-land.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/moment/ws_vibes.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/moment/setup.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/moment/c_night.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/moment/code_coffee.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/moment/bts.webp</image:loc></image:image>
+    <!-- Certifications -->
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/com_logo/isro.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/com_logo/google.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/com_logo/iict.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/com_logo/aish.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/com_logo/nasa.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/com_logo/microsoft.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/com_logo/ey.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/com_logo/cisco.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/com_logo/anthropic.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/com_logo/365ds.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/com_logo/openai.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/com_logo/helsinki.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/com_logo/maryland.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/com_logo/nsdc.webp</image:loc></image:image>
     <!-- Awards -->
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/achievement/img1.webp</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/achievement/img2.webp</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/achievement/img3.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/achievement/img1.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/achievement/img2.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/achievement/img3.webp</image:loc></image:image>
     <!-- Blog -->
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/blog/img1.webp</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/blog/img2.webp</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/blog/img3.webp</image:loc></image:image>
-    <image:image><image:loc>https://adhar0226-ship-it.github.io/portfolio/image/blog/img4.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/blog/img1.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/blog/img2.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/blog/img3.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/blog/img4.webp</image:loc></image:image>
   </url>
 
-    <url>
-    <loc>https://adhar0226-ship-it.github.io/portfolio/writing/wrt_1</loc>
+  <url>
+    <loc>https://abhigyan-dhar.web.app/writing/wrt_1</loc>
     <lastmod>2026-11-19</lastmod>
   </url>
   <url>
-    <loc>https://adhar0226-ship-it.github.io/portfolio/writing/wrt_2</loc>
+    <loc>https://abhigyan-dhar.web.app/writing/wrt_2</loc>
     <lastmod>2026-11-19</lastmod>
   </url>
   <url>
-    <loc>https://adhar0226-ship-it.github.io/portfolio/writing/wrt_3</loc>
+    <loc>https://abhigyan-dhar.web.app/writing/wrt_3</loc>
     <lastmod>2026-11-19</lastmod>
   </url>
   <url>
-    <loc>https://adhar0226-ship-it.github.io/portfolio/writing/wrt_4</loc>
+    <loc>https://abhigyan-dhar.web.app/writing/wrt_4</loc>
     <lastmod>2026-11-19</lastmod>
   </url>
 
