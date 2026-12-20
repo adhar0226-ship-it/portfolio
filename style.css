@@ -953,3 +953,183 @@ input,textarea,select{font-family:inherit}
 .center{text-align:center}
 .mt-24{margin-top:24px}
 .mt-40{margin-top:40px}
+
+/* =========================================================
+   SVG ART LAYER  (additive - paste at the END of style.css)
+   Nothing above this line is modified. Palette + tokens reused.
+   ========================================================= */
+
+/* ---- shared plumbing ---- */
+.sx-x{pointer-events:none}
+.sx-x:not(.live),.sx-x:not(.live) *,.sx-x:not(.live) *::after{animation-play-state:paused !important}
+
+/* corner art: tiny in the padding band on phones, growing with the viewport */
+.sx{
+  position:absolute;z-index:-1;top:8px;
+  right:max(var(--pad-x),calc((100vw - var(--maxw)) / 2));
+  width:var(--w,64px);--w:64px;--sw:4.4;opacity:.9;
+}
+.sx.sx-i{z-index:2;pointer-events:auto}
+.sx svg{display:block;width:100%;height:auto;overflow:visible}
+.sx svg *{fill:none;stroke:var(--sage);stroke-width:var(--sw);stroke-linecap:round;stroke-linejoin:round}
+@media (min-width:640px){ .sx{--w:84px;--sw:3.4;top:6px} }
+@media (min-width:900px){ .sx{--w:110px;--sw:2.6;top:14px} }
+@media (min-width:1100px){ .sx{--w:210px;--sw:1.5;top:80px} }
+@media (min-width:1400px){ .sx{--w:270px;--sw:1.15;top:64px} }
+
+/* paint helpers (specificity beats the blanket rule above) */
+.sx .f{fill:var(--sage);stroke:none}
+.sx .fs{fill:var(--silver);stroke:none}
+.sx .ft{fill:var(--muted-teal);stroke:none}
+.sx .fa{fill:rgba(141,182,176,.12)}
+.sx .m{stroke:var(--muted-teal)}
+.sx .sv{stroke:var(--silver)}
+.sx .dim{opacity:.4}
+.sx .thin{stroke-width:calc(var(--sw) * .55)}
+.sx .bold{stroke-width:calc(var(--sw) * 1.5)}
+.sx .mono{font-family:var(--mono);font-size:9px;letter-spacing:.08em}
+
+/* draw-in on first view */
+.sx .draw{stroke-dasharray:1;stroke-dashoffset:0}
+.sx:not(.in) .draw{stroke-dashoffset:1}
+.sx.in .draw{animation:sxDraw 1.8s var(--ease-out) backwards;animation-delay:var(--d,0s)}
+@keyframes sxDraw{from{stroke-dashoffset:1}}
+/* a pulse of signal travelling along any pathLength=1 path */
+.sx .comet,.sx-bg .comet{stroke:var(--silver);stroke-dasharray:.07 .93;stroke-dashoffset:1;animation:sxComet var(--t,3.4s) linear infinite;animation-delay:var(--d,0s)}
+.sx .comet{stroke-width:calc(var(--sw) * 1.5)}
+@keyframes sxComet{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.sx .spin,.sx-bg .spin{transform-box:fill-box;transform-origin:center;animation:sxSpin var(--t,40s) linear infinite}
+.sx .spin.rev,.sx-bg .spin.rev{animation-direction:reverse}
+@keyframes sxSpin{to{transform:rotate(360deg)}}
+@keyframes sxBlink{50%{opacity:0}}
+@keyframes sxTwinkle{0%,100%{transform:scale(.2);opacity:0}50%{transform:scale(1);opacity:1}}
+
+/* ---- ABOUT: brick by brick ---- */
+.sx .brick{fill:rgba(141,182,176,.08);transform-box:fill-box;transform-origin:center;transition:transform .35s var(--ease),fill .3s}
+.sx:not(.in) .brick{opacity:0;transform:translateY(-46px)}
+.sx.in .brick{animation:sxDrop .75s var(--ease-out) backwards;animation-delay:calc(var(--i) * 90ms)}
+@keyframes sxDrop{from{opacity:0;transform:translateY(-46px)}}
+.sx .brick:hover{transform:translateY(-5px);fill:rgba(141,182,176,.38)}
+.sx .brick.top{fill:rgba(141,182,176,.3);stroke:var(--silver)}
+
+/* ---- SKILLS: neural net forward pass ---- */
+.sx .edge{stroke:var(--muted-teal);opacity:.35;transition:opacity .3s,stroke .3s}
+.sx .edge.hot{stroke:var(--silver);opacity:1}
+.sx .node{fill:var(--bg-0);transform-box:fill-box;transform-origin:center;transition:transform .25s var(--ease);animation:sxNode 4.2s ease-in-out infinite;animation-delay:calc(var(--l) * .45s)}
+.sx .node.hot{fill:var(--sage);transform:scale(1.5);animation:none}
+@keyframes sxNode{0%,30%,100%{fill:var(--bg-0)}12%{fill:var(--sage)}}
+.sx .hit{fill:transparent;stroke:none;pointer-events:all}
+.sx:not(.in) .node,.sx:not(.in) .edge{opacity:0}
+
+/* ---- JOURNEY: git graph ---- */
+.sx .commit{fill:var(--bg-0);transform-box:fill-box;transform-origin:center}
+.sx:not(.in) .commit{transform:scale(0)}
+.sx.in .commit{animation:sxPop .5s var(--ease-out) backwards;animation-delay:calc(var(--i) * .22s + .5s)}
+@keyframes sxPop{from{transform:scale(0)}}
+.sx .commit.head{fill:var(--sage);animation:sxPop .5s var(--ease-out) backwards,sxHead 2.2s ease-in-out infinite;animation-delay:calc(var(--i) * .22s + .5s),2s}
+@keyframes sxHead{50%{transform:scale(1.5)}}
+.sx .lbl{display:none;fill:var(--text-muted);stroke:none;font-family:var(--mono);font-size:8px;letter-spacing:.1em}
+@media (min-width:1100px){ .sx .lbl{display:block} }
+
+/* ---- SERVICES: gears + the bug you can squash ---- */
+.sx .gear{fill:rgba(141,182,176,.07)}
+.sx .bug *{stroke:var(--silver);stroke-width:calc(var(--sw) * .8)}
+.sx .bug .bb{fill:rgba(141,182,176,.35)}
+.sx .bug{transform-box:fill-box;transform-origin:center;transition:transform .25s var(--ease),opacity .4s}
+.sx .bug .legs{transform-box:fill-box;transform-origin:center;animation:sxLegs .28s steps(2) infinite}
+@keyframes sxLegs{50%{transform:scaleY(.55)}}
+.sx .bug.dead{transform:scale(1.5,.25);opacity:.25}
+.sx .bug.dead .legs{animation:none}
+.sx .ok{stroke:var(--sage);stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .5s var(--ease-out)}
+.sx .bug.dead ~ .ok{stroke-dashoffset:0}
+
+/* ---- PROJECTS: a page that builds itself ---- */
+.sx .sk{fill:rgba(141,182,176,.17);stroke:none;transform-box:fill-box;transform-origin:left center}
+.sx:not(.in) .sk{transform:scaleX(0)}
+.sx.in .sk{animation:sxSk .7s var(--ease-out) backwards;animation-delay:calc(var(--i) * .13s + .9s)}
+@keyframes sxSk{from{transform:scaleX(0)}}
+.sx .sk.btn{fill:rgba(141,182,176,.5)}
+.sx .cur{animation:sxCur 8s var(--ease) infinite}
+.sx .cur *{fill:var(--silver);stroke:var(--bg-0);stroke-width:calc(var(--sw) * .5)}
+@keyframes sxCur{0%{transform:translate(160px,150px)}38%,52%{transform:translate(36px,80px)}58%{transform:translate(36px,80px) scale(.85)}64%{transform:translate(36px,80px)}100%{transform:translate(160px,150px)}}
+.sx .ring{transform-box:fill-box;transform-origin:center;opacity:0;animation:sxRing 8s ease-out infinite}
+@keyframes sxRing{0%,52%{opacity:0;transform:scale(.3)}56%{opacity:.9}72%,100%{opacity:0;transform:scale(2.6)}}
+
+/* ---- GALLERY: aperture ---- */
+.sx .ap-flash{fill:var(--silver);stroke:none;opacity:0;transition:opacity .5s}
+.sx .ap-flash.go{opacity:.35;transition:none}
+.sx .ap-hit{fill:transparent;stroke:none;pointer-events:all}
+
+/* ---- CERTIFICATIONS: seal ---- */
+.sx .seal-t{fill:var(--silver);stroke:none;font-family:var(--mono);font-size:11px;letter-spacing:.12em}
+.sx.sx-i:hover .spin{--t:9s}
+
+/* ---- AWARDS ---- */
+.sx .tw{fill:var(--silver);stroke:none;transform-box:fill-box;transform-origin:center;animation:sxTwinkle 2.8s ease-in-out infinite;animation-delay:var(--d,0s)}
+
+/* ---- BLOG: terminal that types ---- */
+.sx .tx{fill:var(--silver);stroke:none;font-family:var(--mono);font-size:10px}
+.sx .tx.g{fill:var(--sage)}
+.sx .clip rect{width:0;animation:sxType 11s steps(18,end) infinite;animation-delay:var(--d,0s)}
+@keyframes sxType{0%{width:0}14%,88%{width:190px}95%,100%{width:0}}
+.sx .caret{fill:var(--sage);stroke:none;animation:sxBlink 1s steps(2) infinite}
+
+/* ---- CONTACT: antenna + paper plane ---- */
+.sx .wave{transform-origin:100px 52px;opacity:0;animation:sxWave 2.7s ease-out infinite;animation-delay:var(--d,0s)}
+@keyframes sxWave{from{opacity:0;transform:scale(.35)}25%{opacity:1}to{opacity:0;transform:scale(1.55)}}
+.sx .plane{fill:rgba(200,205,207,.8);stroke:var(--silver);stroke-width:calc(var(--sw) * .5)}
+
+/* ---- HERO blueprint (background, bigger than any corner art) ---- */
+.sx-bg{position:absolute;inset:0;z-index:-1;overflow:hidden}
+.sx-bg svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sx-bg svg *{fill:none;stroke:var(--sage);stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
+.sx-bg .m{stroke:var(--muted-teal)}
+.sx-bg .f{fill:var(--sage);stroke:none}
+.sx-bg .txt{fill:var(--text-muted);stroke:none;font-family:var(--mono);font-size:11px;letter-spacing:.2em}
+.sx-bg .comet{stroke-width:2}
+.sx-bg .sq{fill:var(--bg-0)}
+.sx-bg .pad{animation:sxPad 3.4s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes sxPad{0%,70%,100%{fill:var(--bg-0)}85%{fill:var(--sage)}}
+.sx-bg .grp{opacity:.55}
+
+/* ---- floating code glyphs, spread across the page ---- */
+.sx-fl{position:absolute;z-index:-1;width:var(--s,34px);opacity:var(--o,.3);will-change:translate}
+.sx-fl svg{display:block;width:100%;height:auto;animation:sxBob var(--t,8s) ease-in-out infinite;animation-delay:var(--d,0s);transform:rotate(var(--r,0deg))}
+.sx-fl svg *{fill:none;stroke:var(--sage);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+@keyframes sxBob{0%,100%{translate:0 0}50%{translate:0 -12px}}
+@media (max-width:899px){ .sx-fl.xl{display:none} .sx-fl{--s:26px} }
+
+/* ---- section dividers ---- */
+.sx-div{position:absolute;z-index:-1;top:0;left:50%;translate:-50% 0;width:min(var(--maxw),calc(100% - var(--pad-x) * 2));display:flex;align-items:center;gap:14px}
+.sx-div i{flex:1;height:1px;position:relative;overflow:hidden;background:linear-gradient(90deg,transparent,var(--line-strong) 30%,var(--line-strong) 70%,transparent);transition:transform 1.2s var(--ease-out)}
+.sx-div i:first-child{transform-origin:right}
+.sx-div i:last-child{transform-origin:left}
+.sx-div:not(.in) i{transform:scaleX(0)}
+.sx-div i::after{content:'';position:absolute;top:0;left:-60px;width:60px;height:1px;background:linear-gradient(90deg,transparent,var(--silver),transparent);animation:sxSlide 5.5s linear infinite}
+.sx-div i:last-child::after{animation-delay:-2.7s}
+@keyframes sxSlide{to{left:100%}}
+.sx-div svg{width:26px;height:26px;flex:none;transition:opacity .6s .5s}
+.sx-div:not(.in) svg{opacity:0}
+.sx-div svg *{fill:none;stroke:var(--sage);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---- click sparks ---- */
+.sx-spark{position:fixed;width:64px;height:64px;margin:-32px 0 0 -32px;pointer-events:none;z-index:9998}
+.sx-spark *{fill:none;stroke:var(--sage);stroke-width:1.4;stroke-linecap:round}
+.sx-spark .r{transform-box:fill-box;transform-origin:center;animation:sxSparkR .6s var(--ease-out) forwards}
+.sx-spark .l{stroke:var(--silver);animation:sxSparkL .55s var(--ease-out) forwards}
+@keyframes sxSparkR{from{transform:scale(.2);opacity:1}to{transform:scale(1.6);opacity:0}}
+@keyframes sxSparkL{from{transform:scale(.4);opacity:1}to{transform:scale(1.5);opacity:0}}
+.sx-spark .l{transform-box:view-box;transform-origin:32px 32px}
+
+/* ---- footer waveform ---- */
+.sx-wave{position:absolute;z-index:-1;left:0;right:0;top:-1px;height:46px}
+.sx-wave svg{width:100%;height:100%;display:block}
+.sx-wave svg *{fill:none;stroke:var(--sage);stroke-width:1.2}
+.sx-wave .comet{stroke:var(--silver);stroke-width:2;stroke-dasharray:.05 .95;stroke-dashoffset:1;animation:sxComet 6s linear infinite}
+
+@media (prefers-reduced-motion:reduce){
+  .sx *,.sx-bg *,.sx-fl *,.sx-div *,.sx-wave *{animation:none !important}
+  .sx .comet,.sx .ring,.sx .tw,.sx .wave,.sx-bg .comet,.sx-wave .comet{display:none}
+  .sx .clip rect{width:190px}
+  .sx-div i::after{display:none}
+}
