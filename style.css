@@ -1074,11 +1074,6 @@ input,textarea,select{font-family:inherit}
 @keyframes sxType{0%{width:0}14%,88%{width:190px}95%,100%{width:0}}
 .sx .caret{fill:var(--sage);stroke:none;animation:sxBlink 1s steps(2) infinite}
 
-/* ---- CONTACT: antenna + paper plane ---- */
-.sx .wave{transform-origin:100px 52px;opacity:0;animation:sxWave 2.7s ease-out infinite;animation-delay:var(--d,0s)}
-@keyframes sxWave{from{opacity:0;transform:scale(.35)}25%{opacity:1}to{opacity:0;transform:scale(1.55)}}
-.sx .plane{fill:rgba(200,205,207,.8);stroke:var(--silver);stroke-width:calc(var(--sw) * .5)}
-
 /* ---- HERO blueprint (background, bigger than any corner art) ---- */
 .sx-bg{position:absolute;inset:0;z-index:-1;overflow:hidden}
 .sx-bg svg{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -1144,6 +1139,10 @@ input,textarea,select{font-family:inherit}
 @media (max-width:420px){
   .sx{--w:min(170px,52vw);--sw:2.1}
 }
+
+
+
+
 
 /* =========================================================
    COOL LAYER  (additive - paste at the VERY END of style.css)
@@ -1643,3 +1642,49 @@ input,textarea,select{font-family:inherit}
   .cx-cta-t{transition:none}
   .hero-grid{will-change:auto}
 }
+
+/* =========================================================
+   ADD-ON 3  (additive - paste at the VERY END of style.css,
+   AFTER style-addon-2.css). Nothing above is modified.
+   Same palette, fonts and tokens. New classes start with  qj-  or  ph-
+   ========================================================= */
+
+/* ---------- QUICK JUMP - round button in the music toggle's old spot ---------- */
+.cx-pal-pill{display:none !important}   /* the old desktop-only pill; the round button below replaces it */
+.qj-btn{
+  position:fixed;bottom:16px;left:16px;width:44px;height:44px;border-radius:50%;
+  background:rgba(8,26,39,.75);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border:1px solid rgba(141,182,176,.25);color:var(--sage);font-size:15px;
+  display:grid;place-items:center;z-index:90;
+  transition:background .35s var(--ease),border-color .35s var(--ease),color .35s var(--ease);
+}
+.qj-btn:hover,.qj-btn:focus-visible{background:rgba(141,182,176,.15);border-color:var(--sage);color:var(--silver)}
+.qj-tip{
+  position:absolute;left:calc(100% + 10px);top:50%;translate:-6px -50%;
+  display:inline-flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;
+  white-space:nowrap;pointer-events:none;
+  background:rgba(4,42,54,.95);border:1px solid var(--line-strong);color:var(--text-dim);
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  opacity:0;visibility:hidden;
+  transition:opacity .3s,translate .3s var(--ease-out),visibility .3s;
+}
+.qj-tip kbd{
+  padding:2px 7px;border-radius:6px;border:1px solid rgba(141,182,176,.3);background:rgba(141,182,176,.08);
+  font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--sage);
+}
+@media (hover:hover){
+  .qj-btn:hover .qj-tip,.qj-btn:focus-visible .qj-tip{opacity:1;visibility:visible;translate:0 -50%}
+}
+@media (hover:none),(pointer:coarse){ .qj-tip{display:none} }
+
+/* the music toggle keeps working - it now sits just above the quick-jump button */
+.music-toggle{bottom:68px}
+.music-toggle .bars span{animation-duration:.5085s}   /* bars pulse on the beat (118 BPM) */
+@media (min-width:768px){
+  .qj-btn{bottom:28px;left:28px;width:48px;height:48px}
+  .music-toggle{bottom:86px}
+}
+
+/* ---------- CONTACT - landline phone art ---------- */
+.sx .ph-cord{stroke-width:calc(var(--sw) * 1.1)}
+.sx .ph-mk,.sx .ph-tx{opacity:0}
