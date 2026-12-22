@@ -538,70 +538,6 @@ $$('.btn').forEach(btn => {
   });
 })();
 
-/* =========================================================
-   17. AMBIENT SOUND (Web Audio API - soft pad)
-   ========================================================= */
-(() => {
-  const btn = $('#musicToggle');
-  const icon = $('#musicIcon');
-  let ctx, masterGain, started = false, playing = false;
-
-  function build() {
-    ctx = new (window.AudioContext || window.webkitAudioContext)();
-    masterGain = ctx.createGain();
-    masterGain.gain.value = 0;
-    masterGain.connect(ctx.destination);
-
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = 800;
-    filter.Q.value = 0.4;
-    filter.connect(masterGain);
-
-    const freqs = [110, 164.81, 220, 277.18, 329.63];
-    freqs.forEach((f, i) => {
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = f;
-      g.gain.value = 0.18 / freqs.length;
-
-      const lfo = ctx.createOscillator();
-      const lfoGain = ctx.createGain();
-      lfo.type = 'sine';
-      lfo.frequency.value = 0.05 + i * 0.03;
-      lfoGain.gain.value = f * 0.008;
-      lfo.connect(lfoGain);
-      lfoGain.connect(osc.frequency);
-
-      osc.connect(g);
-      g.connect(filter);
-      osc.start();
-      lfo.start();
-    });
-  }
-
-  function play() {
-    if (!started) { build(); started = true; }
-    if (ctx.state === 'suspended') ctx.resume();
-    masterGain.gain.cancelScheduledValues(ctx.currentTime);
-    masterGain.gain.linearRampToValueAtTime(0.18, ctx.currentTime + 1.5);
-    playing = true;
-    btn.classList.add('playing');
-    icon.className = 'fa-solid fa-music';
-  }
-  function stop() {
-    if (!started) return;
-    masterGain.gain.cancelScheduledValues(ctx.currentTime);
-    masterGain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.8);
-    playing = false;
-    btn.classList.remove('playing');
-    icon.className = 'fa-solid fa-volume-xmark';
-  }
-
-  btn.addEventListener('click', () => playing ? stop() : play());
-  document.addEventListener('visibilitychange', () => { if (document.hidden && playing) stop(); });
-})();
 
 /* =========================================================
    18. PARALLAX (subtle) - uses `translate` so reveal/animations are untouched
@@ -1283,22 +1219,6 @@ $('#hireMeBtn')?.addEventListener('click', (e) => {
       txt + '<text class="tx" x="22" y="134">$</text><rect class="caret" x="32" y="125" width="7" height="11"/>');
   })();
 
-  /* CONTACT - antenna broadcasting, a paper plane en route */
-  (() => {
-    const arc = (r, s) => { const a = 40 * Math.PI / 180, x = Math.cos(a) * r, y = Math.sin(a) * r; return `M${f1(100 + s * x)} ${f1(52 - y)}A${r} ${r} 0 0 ${s > 0 ? 1 : 0} ${f1(100 + s * x)} ${f1(52 + y)}`; };
-    const waves = [0, .9, 1.8].map(d => `<path class="wave" style="--d:${d}s" d="${arc(24, 1)}"/><path class="wave" style="--d:${d}s" d="${arc(24, -1)}"/>`).join('');
-    const route = 'M8 146C40 100 70 128 104 104S170 80 194 112';
-    const el = corner('contact',
-      '<path class="draw" pathLength="1" d="M100 148 88 66M100 148l12-82M91 112h18M94 92h12M89 130h22M88 66h24"/>' +
-      '<circle class="f" cx="100" cy="52" r="4.5"/>' + waves +
-      `<path class="m dim thin" stroke-dasharray="2 6" d="${route}"/>` +
-      `<path class="plane" d="M0 0-13-6-9 0-13 6z"><animateMotion dur="7s" repeatCount="indefinite" rotate="auto" path="${route}"/></path>`);
-    if (!el) return;
-    const s = el.querySelector('svg');
-    if (RM) { el.querySelector('animateMotion').remove(); el.querySelector('.plane').setAttribute('transform', 'translate(100 104)'); return; }
-    el.addEventListener('sx:idle', () => s.pauseAnimations());
-    el.addEventListener('sx:live', () => s.unpauseAnimations());
-  })();
 
   /* =====================================================
      HERO BLUEPRINT - dial, circuit traces, dimension lines
@@ -1423,6 +1343,11 @@ $('#hireMeBtn')?.addEventListener('click', (e) => {
   window.addEventListener('resize', kick);
   kick();
 })();
+
+
+
+
+
 
 /* =========================================================
    29. COOL LAYER  (additive - paste at the VERY END of script.js)
@@ -1750,7 +1675,7 @@ $('#hireMeBtn')?.addEventListener('click', (e) => {
       if (a) cmds.push({ label: 'Open ' + n, icon, tag: 'link', kw: 'social profile', run: () => window.open(a.href, '_blank', 'noopener') });
     });
     cmds.push(
-      { label: 'Toggle ambient sound', icon: 'fa-solid fa-music', tag: 'action', kw: 'music audio mute', run: () => { const b = q('#musicToggle'); if (b) b.click(); } },
+      { label: 'Toggle tech music', icon: 'fa-solid fa-music', tag: 'action', kw: 'music audio mute', run: () => { const b = q('#musicToggle'); if (b) b.click(); } },
       { label: 'Back to top', icon: 'fa-solid fa-arrow-up', tag: 'action', kw: 'scroll up', run: () => scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' }) },
       { label: 'Copy page link', icon: 'fa-solid fa-link', tag: 'action', kw: 'share url', run: async () => { toast((await copyText(location.href.split('#')[0])) ? 'Link copied' : 'Could not copy link'); } },
       { label: 'Run matrix rain', icon: 'fa-solid fa-terminal', tag: 'easter egg', kw: 'matrix konami fun', run: rain }
@@ -2073,4 +1998,359 @@ $('#hireMeBtn')?.addEventListener('click', (e) => {
       document.title = document.hidden ? '_ come back soon' : base;
     });
   })();
+})();
+
+
+
+
+/* =========================================================
+   31. QUICK JUMP BUTTON + TECH MUSIC + LANDLINE PHONE
+   (additive - paste at the VERY END of script.js, AFTER script-addon-2.js)
+   Needs style-addon-3.css at the end of style.css.
+   No existing markup, style or script is changed, and nothing
+   inside your commented-out blocks is touched.
+   ========================================================= */
+
+/* ---------------------------------------------------------
+   A. QUICK JUMP - a round button where the music toggle was.
+      It opens the same Ctrl/Cmd + K palette as before.
+   --------------------------------------------------------- */
+(() => {
+  const mac = /Mac|iPhone|iPad/i.test((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '');
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'qj-btn';
+  btn.id = 'quickJumpBtn';
+  btn.setAttribute('aria-label', 'Open quick jump');
+  btn.innerHTML =
+    '<i class="fa-solid fa-terminal" aria-hidden="true"></i>' +
+    `<span class="qj-tip" aria-hidden="true">Quick jump<kbd>${mac ? '⌘K' : 'Ctrl K'}</kbd></span>`;
+  document.body.appendChild(btn);
+  btn.addEventListener('click', () => {
+    const pill = document.querySelector('.cx-pal-pill');
+    if (pill) pill.click();
+    else document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }));
+  });
+})();
+
+/* ---------------------------------------------------------
+   B. TECH MUSIC - built entirely with the Web Audio API.
+      No audio files, no external sources. A 4-bar loop at
+      118 BPM: four-on-the-floor kick, clap, hats, a sub bass
+      that ducks under the kick, and a filtered saw arpeggio
+      through a ping-pong-style delay. A minor pentatonic, no
+      pads, no sweet chords - just a driving tech groove.
+      The existing toggle button is cloned (same look, same
+      id) so the old soft-pad engine's click handler is gone.
+   --------------------------------------------------------- */
+(() => {
+  const old = document.querySelector('#musicToggle');
+  let btn;
+  if (old) {
+    btn = old.cloneNode(true);
+    old.replaceWith(btn);
+  } else {
+    // the visible music button has been deleted from index.html: keep an invisible control,
+    // so the "Toggle ambient sound" command in Quick jump (Ctrl/Cmd + K) still starts/stops the music
+    btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'musicToggle';
+    btn.style.display = 'none';
+    btn.setAttribute('aria-hidden', 'true');
+    btn.tabIndex = -1;
+    document.body.appendChild(btn);
+  }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) { btn.hidden = true; return; }
+  const icon = btn.querySelector('#musicIcon');
+  btn.setAttribute('aria-label', 'Toggle tech music');
+  btn.setAttribute('aria-pressed', 'false');
+  btn.title = 'Tech music';
+
+  const BPM = 118, STEP = 60 / BPM / 4, LEVEL = 0.42;
+  const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  const ARP_A = [57, 0, 64, 69,  0, 67, 64, 0,  60, 0, 64, 67,  72, 67, 64, 0];
+  const ARP_B = [57, 64, 0, 69,  72, 0, 69, 64,  62, 0, 67, 64,  60, 0, 64, 0];
+  const ARP = [ARP_A, ARP_A, ARP_B, ARP_A];
+  const ROOT = [33, 33, 33, 31];            // A1 A1 A1 G1
+
+  let ctx, master, comp, duck, arpF, noiseBuf;
+  let playing = false, step = 0, nextT = 0, timer = 0, offT = 0;
+
+  const build = () => {
+    ctx = new AC();
+    master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+    comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 4;
+    comp.attack.value = 0.004; comp.release.value = 0.18;
+    comp.connect(master);
+
+    duck = ctx.createGain(); duck.connect(comp);          // bass + arp ride this, so the kick can "pump" them
+
+    arpF = ctx.createBiquadFilter(); arpF.type = 'lowpass'; arpF.frequency.value = 1400; arpF.Q.value = 5;
+    const lfo = ctx.createOscillator(), lfoG = ctx.createGain();
+    lfo.frequency.value = 0.07; lfoG.gain.value = 900;     // slow filter sweep, 500 - 2300 Hz
+    lfo.connect(lfoG); lfoG.connect(arpF.frequency); lfo.start();
+    arpF.connect(duck);
+
+    const dly = ctx.createDelay(1), fb = ctx.createGain(), tone = ctx.createBiquadFilter(), wet = ctx.createGain();
+    dly.delayTime.value = STEP * 3;                        // dotted eighth
+    fb.gain.value = 0.34; tone.type = 'lowpass'; tone.frequency.value = 2200; wet.gain.value = 0.35;
+    arpF.connect(dly); dly.connect(tone); tone.connect(fb); fb.connect(dly); tone.connect(wet); wet.connect(duck);
+
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  };
+
+  /* ----- voices ----- */
+  const kick = (t) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(155, t);
+    o.frequency.exponentialRampToValueAtTime(44, t + 0.12);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.95, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+    o.connect(g); g.connect(comp);
+    o.start(t); o.stop(t + 0.32);
+  };
+  const noise = (t, type, freq, qv, gain, dur) => {
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = noiseBuf;
+    f.type = type; f.frequency.value = freq; f.Q.value = qv;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain, t + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    s.connect(f); f.connect(g); g.connect(comp);
+    s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
+  };
+  const clap = (t) => { noise(t, 'bandpass', 1600, 0.9, 0.38, 0.16); noise(t + 0.013, 'bandpass', 1900, 0.9, 0.3, 0.12); };
+  const bass = (t, note) => {
+    const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    o.type = 'sawtooth'; o.frequency.value = hz(note);
+    f.type = 'lowpass'; f.Q.value = 6;
+    f.frequency.setValueAtTime(700, t); f.frequency.exponentialRampToValueAtTime(140, t + 0.16);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.42, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, t + STEP * 1.7);
+    o.connect(f); f.connect(g); g.connect(duck);
+    o.start(t); o.stop(t + STEP * 1.8);
+  };
+  const pluck = (t, note) => {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.085, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.001, t + STEP * 2.2);
+    [-7, 7].forEach((det) => {
+      const o = ctx.createOscillator();
+      o.type = 'sawtooth'; o.frequency.value = hz(note); o.detune.value = det;
+      o.connect(g); o.start(t); o.stop(t + STEP * 2.3);
+    });
+    g.connect(arpF);
+  };
+
+  /* ----- sequencer (looks 140 ms ahead, so timing never wobbles) ----- */
+  const sched = (n, t) => {
+    const bar = (n >> 4) & 3, s = n & 15;
+    if (s % 4 === 0) {
+      kick(t);
+      duck.gain.setValueAtTime(0.45, t);
+      duck.gain.linearRampToValueAtTime(1, t + STEP * 3.2);
+    }
+    if (s === 4 || s === 12) clap(t);
+    if (s % 4 === 2) noise(t, 'highpass', 6500, 0.7, 0.13, 0.16);        // open hat on the off-beat
+    else if (s % 2 === 1) noise(t, 'highpass', 7200, 0.7, 0.09, 0.045);  // closed hat ticks
+    if (s === 2 || s === 6 || s === 10 || s === 14) bass(t, ROOT[bar]);
+    const note = ARP[bar][s];
+    if (note) pluck(t, note);
+  };
+  const tick = () => {
+    while (nextT < ctx.currentTime + 0.14) {
+      sched(step, nextT);
+      nextT += STEP;
+      step = (step + 1) & 63;
+    }
+  };
+
+  const ui = (on) => {
+    btn.classList.toggle('playing', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (icon) icon.className = on ? 'fa-solid fa-music' : 'fa-solid fa-volume-xmark';
+  };
+  const play = () => {
+    if (!ctx) build();
+    clearTimeout(offT);
+    playing = true; ui(true);
+    const go = () => {
+      if (!playing) return;
+      clearInterval(timer);
+      step = 0; nextT = ctx.currentTime + 0.08;
+      timer = setInterval(tick, 40);
+      tick();
+      master.gain.cancelScheduledValues(ctx.currentTime);
+      master.gain.setTargetAtTime(LEVEL, ctx.currentTime, 0.3);
+    };
+    const r = ctx.resume();
+    if (r && r.then) r.then(go, go); else go();
+  };
+  const stop = () => {
+    if (!playing) return;
+    playing = false; ui(false);
+    clearInterval(timer);
+    const t = ctx.currentTime;
+    master.gain.cancelScheduledValues(t);
+    master.gain.setTargetAtTime(0, t, 0.12);
+    offT = setTimeout(() => { if (!playing) ctx.suspend(); }, 800);
+  };
+
+  btn.addEventListener('click', () => (playing ? stop() : play()));
+  document.addEventListener('visibilitychange', () => { if (document.hidden && playing) stop(); });
+})();
+
+/* ---------------------------------------------------------
+   C. CONTACT ART - an old rotary landline. The handset pops
+      out of its cradle, rattles as it rings (the coiled cord
+      swings and stretches with it), then drops back into the
+      same spot. Loops forever; pauses while off-screen.
+      Replaces only the old arrow / antenna drawing, inside
+      the same box, so size and position stay as they were.
+   --------------------------------------------------------- */
+(() => {
+  let host = document.querySelector('#contact > .sx');
+  if (!host) {
+    // the old arrow / antenna art has been deleted: build the same kind of box ourselves
+    const sec = document.getElementById('contact');
+    if (!sec) return;
+    host = document.createElement('div');
+    host.className = 'sx-x sx';
+    host.setAttribute('aria-hidden', 'true');
+    host.innerHTML = '<svg viewBox="0 0 200 160"></svg>';
+    sec.appendChild(host);
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { host.classList.add('in', 'live'); host.dispatchEvent(new Event('sx:live')); }
+      else { host.classList.remove('live'); host.dispatchEvent(new Event('sx:idle')); }
+    }), { rootMargin: '0px 0px -8% 0px' });
+    const watch = () => io.observe(host);
+    if (document.documentElement.classList.contains('ready')) watch();
+    else window.addEventListener('portfolio:ready', watch, { once: true });
+  }
+  const svg = host.querySelector('svg');
+  if (!svg) return;
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const CX = 72, HY = 78;                 // handset rest position
+  const BX = 134.5, BY = 130;             // where the cord meets the base
+  const LEN = 100, COILS = 13, PTS = 112, T = 7.2;
+  const f1 = (n) => n.toFixed(1), f2 = (n) => n.toFixed(2);
+
+  let holes = '';
+  for (let i = 0; i < 10; i++) {
+    const a = (46 + i * 27) * Math.PI / 180;
+    holes += `<circle class="m thin" cx="${f1(72 + Math.cos(a) * 13.4)}" cy="${f1(127 + Math.sin(a) * 13.4)}" r="2.7"/>`;
+  }
+
+  svg.innerHTML =
+    '<g id="phRoot">' +
+      '<path id="phCord" class="ph-cord sv" d="M0 0"/>' +
+      '<path class="draw fa" pathLength="1" d="M6 152H138L132 116Q130 100 114 100H30Q14 100 12 116Z"/>' +
+      '<path class="m dim thin" d="M16 144H128"/>' +
+      '<circle class="draw" pathLength="1" style="--d:.3s" cx="72" cy="127" r="20"/>' +
+      '<circle class="m thin" cx="72" cy="127" r="7.5"/><circle class="f" cx="72" cy="127" r="1.5"/>' +
+      holes +
+      '<path class="sv thin" d="M88 134.1L93.9 136.8"/>' +
+      '<rect class="fa" x="61" y="77" width="6" height="23" rx="2.4"/><rect class="fa" x="77" y="77" width="6" height="23" rx="2.4"/>' +
+      `<circle class="fs" cx="${BX}" cy="${BY}" r="2.2"/>` +
+      '<g id="phHand">' +
+        '<path class="draw fa sv" pathLength="1" style="--d:.5s" d="M-48 22V4Q-48 -14 -30 -14H30Q48 -14 48 4V22H22V6Q22 -2 14 -2H-14Q-22 -2 -22 6V22Z"/>' +
+        '<path class="sv thin dim" d="M-26 -8H26"/>' +
+        '<circle class="fs" cx="48" cy="12" r="2"/>' +
+        '<g id="phMk" class="ph-mk"><path class="sv thin" d="M-54 -6L-63 -10M-56 3L-66 3M-54 12L-63 16M54 -6L63 -10M56 3L66 3M54 12L63 16"/></g>' +
+      '</g>' +
+    '</g>' +
+    '<text id="phTx" class="fs mono ph-tx" x="10" y="159" style="font-size:8px">incoming call…</text>';
+
+  const root = svg.querySelector('#phRoot'), hand = svg.querySelector('#phHand');
+  const cord = svg.querySelector('#phCord'), mk = svg.querySelector('#phMk'), tx = svg.querySelector('#phTx');
+
+  const sm = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+  const outBack = (p) => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+  const inOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+  const win = (x, a, b, e) => sm((x - a) / e) * sm((b - x) / e);
+
+  // the cord's middle control point is a damped spring, so it lags, swings and settles
+  let sx = 0, sy = 0, vx = 0, vy = 0, seeded = false;
+
+  const render = (t, dt) => {
+    const tt = Math.max(0, t), w = tt * 2 * Math.PI;
+    let dx = 0, dy = 0, rot = 0, env = 0, bx = 0, by = 0, label = false;
+
+    if (tt >= 0.9 && tt < 1.7) {                       // pops out of the cradle
+      const e = outBack((tt - 0.9) / 0.8); dy = -34 * e; rot = -7 * e; label = true;
+    } else if (tt >= 1.7 && tt < 4.9) {                // hovers and rings: ring-ring ... ring-ring
+      dy = -34; rot = -7; label = true;
+      const x = (tt - 1.7) % 1.6;
+      env = Math.max(win(x, 0, 0.4, 0.05), win(x, 0.55, 0.95, 0.05));
+      dy += 1.4 * Math.sin(w * 0.9) * sm((tt - 1.7) / 0.3) * sm((4.9 - tt) / 0.3);
+    } else if (tt >= 4.9 && tt < 5.8) {                // lowered back into the same spot
+      const e = inOut((tt - 4.9) / 0.9); dy = -34 * (1 - e); rot = -7 * (1 - e); label = tt < 5.3;
+    } else if (tt >= 5.8 && tt < 6.2) {                // the little "clack" of the body
+      const q = (tt - 5.8) / 0.4; by = 1.6 * Math.sin(Math.PI * q) * (1 - q);
+    }
+    if (env > 0) {
+      rot += env * 3.6 * Math.sin(w * 13);
+      dx  += env * 1.3 * Math.sin(w * 13 + 1.3);
+      dy  += env * 1.0 * Math.sin(w * 26);
+      bx   = env * 0.8 * Math.sin(w * 13 + 0.6);
+      by  += env * 0.5 * Math.sin(w * 26 + 1);
+    }
+
+    hand.setAttribute('transform', `translate(${f2(CX + dx)} ${f2(HY + dy)}) rotate(${f2(rot)})`);
+    root.setAttribute('transform', `translate(${f2(bx)} ${f2(by)})`);
+    mk.style.opacity = f2(env);
+    tx.style.opacity = label ? f2(0.35 + 0.65 * env) : '0';
+
+    // cord: handset anchor -> base anchor, slack depends on how far apart they are
+    const r = rot * Math.PI / 180, cs = Math.cos(r), sn = Math.sin(r);
+    const ax = CX + dx + cs * 48 - sn * 12, ay = HY + dy + sn * 48 + cs * 12;
+    const ux = BX - ax, uy = BY - ay, d = Math.hypot(ux, uy) || 1;
+    const sag = Math.sqrt(Math.max(0, 3 * d * (LEN - d) / 8));
+    const tx_ = (ax + BX) / 2 + (uy / d) * 2 * sag, ty_ = (ay + BY) / 2 + (-ux / d) * 2 * sag;
+    if (!seeded) { sx = tx_; sy = ty_; seeded = true; }
+    for (let rem = dt; rem > 0;) {
+      const h = Math.min(rem, 1 / 120); rem -= h;
+      vx += ((tx_ - sx) * 150 - vx * 8) * h; vy += ((ty_ - sy) * 150 - vy * 8) * h;
+      sx += vx * h; sy += vy * h;
+    }
+
+    let dstr = '';
+    for (let i = 0; i <= PTS; i++) {
+      const s = i / PTS, u = 1 - s;
+      const x = u * u * ax + 2 * u * s * sx + s * s * BX, y = u * u * ay + 2 * u * s * sy + s * s * BY;
+      let gx = 2 * u * (sx - ax) + 2 * s * (BX - sx), gy = 2 * u * (sy - ay) + 2 * s * (BY - sy);
+      const gl = Math.hypot(gx, gy) || 1; gx /= gl; gy /= gl;
+      const k = sm(s / 0.07) * sm((1 - s) / 0.07);                      // straight ends, coiled middle
+      const th = 2 * Math.PI * COILS * s;
+      const rr = 4.2 * k * (1 + 0.2 * env * Math.sin(w * 13 + s * 18));
+      const px = x + (-gy) * rr * Math.cos(th) + gx * rr * 0.9 * Math.sin(th);
+      const py = y + gx * rr * Math.cos(th) + gy * rr * 0.9 * Math.sin(th);
+      dstr += (i ? 'L' : 'M') + f1(px) + ' ' + f1(py);
+    }
+    cord.setAttribute('d', dstr);
+  };
+
+  render(0, 0);
+  if (RM) return;
+
+  let raf = 0, last = 0, clock = -1.4;     // start a little early so the drawing finishes first
+  const loop = (now) => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    clock += dt; if (clock >= T) clock -= T;
+    render(clock, dt);
+    raf = requestAnimationFrame(loop);
+  };
+  const start = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } };
+  host.addEventListener('sx:live', start);
+  host.addEventListener('sx:idle', () => { cancelAnimationFrame(raf); raf = 0; });
+  if (host.classList.contains('live')) start();
 })();
