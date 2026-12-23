@@ -1688,3 +1688,11 @@ input,textarea,select{font-family:inherit}
 /* ---------- CONTACT - landline phone art ---------- */
 .sx .ph-cord{stroke-width:calc(var(--sw) * 1.1)}
 .sx .ph-mk,.sx .ph-tx{opacity:0}
+
+
+/* =========================================================
+   MOBILE FIX - stop sideways overflow (additive)
+   ========================================================= */
+@media (max-width:899px){
+  .section,.footer{overflow-x:clip}
+}
