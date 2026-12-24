@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin">
+<meta name="theme-color" content="#081A27">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com/firebasejs/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://content-firebaseappcheck.googleapis.com https://www.google.com/recaptcha/; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Inbox</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="admin.css">
+<script type="module" src="admin.js"></script>
+</head>
+<body>
+
+<main class="login" id="login">
+  <form id="loginForm" novalidate>
+    <h1>Inbox</h1>
+    <p class="muted">Administrator sign in</p>
+    <label for="loginEmail">Email</label>
+    <input id="loginEmail" type="email" autocomplete="username" required>
+    <label for="loginPassword">Password</label>
+    <input id="loginPassword" type="password" autocomplete="current-password" required>
+    <button class="btn primary" id="loginBtn" type="submit" disabled>Sign in</button>
+    <p class="error" id="loginError" role="alert"></p>
+    <noscript><p class="error">JavaScript is required.</p></noscript>
+  </form>
+</main>
+
+<div class="app" id="app" hidden>
+  <header class="top">
+    <h1>Inbox</h1>
+    <input id="search" type="search" placeholder="Search name, email, subject, message" aria-label="Search messages" maxlength="100" autocomplete="off">
+    <button class="btn" id="refresh" type="button">Refresh</button>
+    <button class="btn" id="logout" type="button">Sign out</button>
+  </header>
+
+  <nav class="side" aria-label="Folders">
+    <div id="folders"></div>
+    <p class="total">Total <b id="total">–</b></p>
+    <p class="legal">Protected by reCAPTCHA. Google's <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Privacy</a> and <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">Terms</a> apply.</p>
+  </nav>
+
+  <section class="list-pane" aria-label="Messages">
+    <div class="list-head">
+      <span id="listTitle"></span>
+      <select id="sort" aria-label="Sort by date">
+        <option value="desc">Newest first</option>
+        <option value="asc">Oldest first</option>
+      </select>
+    </div>
+    <p class="notice" id="notice" role="alert" hidden></p>
+    <ul id="list"></ul>
+    <p class="empty" id="empty" hidden></p>
+    <div class="pager">
+      <button class="btn" id="prev" type="button">Previous</button>
+      <span id="pageInfo"></span>
+      <button class="btn" id="next" type="button">Next</button>
+    </div>
+    <button class="btn more" id="more" type="button" hidden>Search older messages</button>
+  </section>
+
+  <article class="detail" id="detail" aria-label="Message" tabindex="-1">
+    <p class="placeholder" id="placeholder">Select a message to read it.</p>
+    <div id="view" hidden>
+      <div class="actions">
+        <button class="btn back" id="back" type="button">Back</button>
+        <a class="btn primary" id="reply" rel="noopener noreferrer">Reply</a>
+        <button class="btn" id="copy" type="button">Copy email</button>
+        <button class="btn" id="toggleRead" type="button"></button>
+        <button class="btn" id="replied" type="button">Mark replied</button>
+        <button class="btn" id="archive" type="button"></button>
+        <button class="btn danger" id="delete" type="button">Delete</button>
+      </div>
+      <h2 id="vSubject"></h2>
+      <dl>
+        <dt>From</dt><dd id="vName"></dd>
+        <dt>Email</dt><dd id="vEmail"></dd>
+        <dt>Received</dt><dd id="vDate"></dd>
+        <dt>Status</dt><dd id="vStatus"></dd>
+      </dl>
+      <p class="body" id="vMessage"></p>
+    </div>
+  </article>
+</div>
+
+<dialog id="confirm" aria-labelledby="confirmTitle">
+  <h2 id="confirmTitle">Delete this message?</h2>
+  <p class="muted">It is removed permanently and cannot be recovered.</p>
+  <form method="dialog">
+    <button class="btn" value="cancel" autofocus>Cancel</button>
+    <button class="btn danger" value="delete">Delete</button>
+  </form>
+</dialog>
+
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+</body>
+</html>
