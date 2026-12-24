@@ -25,7 +25,7 @@ const FOLDERS = [
 const $ = (id) => document.getElementById(id);
 const app = $('app');
 
-let auth, appCheck, db, fs, appCheckSdk, firebaseApp, siteKey;
+let auth, db, fs, firebaseApp;
 let authTime = 0;
 let lastActive = Date.now();
 let endReason = '';
@@ -389,24 +389,14 @@ async function startInbox(user) {
   if (Date.now() - authTime > SESSION_MS) return end('Your session expired. Please sign in again.');
   lastActive = Date.now();
 
-  // App Check and Firestore load only now, after sign-in; App Check once per page.
+  // Firestore loads only now, after sign-in.
   try {
     if (!db) {
-      const [check, store] = await Promise.all([
-        import(SDK + 'firebase-app-check.js'), import(SDK + 'firebase-firestore-lite.js')
-      ]);
-      if (['localhost', '127.0.0.1'].includes(location.hostname)) self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
-      appCheckSdk = check;
-      appCheck = appCheck || check.initializeAppCheck(firebaseApp, {
-        provider: new check.ReCaptchaV3Provider(siteKey),
-        isTokenAutoRefreshEnabled: false
-      });
-      fs = store;
-      db = store.getFirestore(firebaseApp);
+      fs = await import(SDK + 'firebase-firestore-lite.js');
+      db = fs.getFirestore(firebaseApp);
     }
-    await appCheckSdk.getToken(appCheck);
   } catch {
-    return end('Security check failed. Disable script blockers for this page and try again.');
+    return end('Could not load the database service. Check your connection and sign in again.');
   }
   if (auth.currentUser !== user) return;
   $('login').hidden = true;
@@ -419,8 +409,7 @@ async function boot() {
   try {
     const file = await import('../firebase-config.js');
     const config = file.firebaseConfig || file.default;
-    siteKey = file.RECAPTCHA_V3_SITE_KEY;
-    if (!config?.apiKey || !siteKey || config.apiKey.startsWith('PASTE_') || siteKey.startsWith('PASTE_')) throw new Error();
+    if (!config?.apiKey || config.apiKey.startsWith('PASTE_')) throw new Error();
     firebaseApp = initializeApp(config, 'admin-inbox');
     auth = initializeAuth(firebaseApp, { persistence: browserSessionPersistence });
   } catch {
