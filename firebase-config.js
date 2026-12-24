@@ -4,5 +4,3 @@ const firebaseConfig = {
   projectId: "abhigyan-dhar",
   appId: "1:7637726531:web:764f20a9572099cfcc6bf6"
 };
-
-const RECAPTCHA_V3_SITE_KEY = 'PASTE_RECAPTCHA_V3_SITE_KEY_HERE';
