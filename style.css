@@ -1696,3 +1696,76 @@ input,textarea,select{font-family:inherit}
 @media (max-width:899px){
   .section,.footer{overflow-x:clip}
 }
+
+/* =========================================================
+   CONTACT FORM - send flow (paste at the VERY END of style.css)
+   ========================================================= */
+.contact-form{--cf-accent:#E8B87C}              /* the one new colour: warm accent for Send */
+.contact-grid>*{min-width:0}
+.contact-form [hidden]{display:none}
+
+/* ---------- button ---------- */
+.cf-row{display:flex;justify-content:center}
+@media (min-width:640px){ .cf-row{justify-content:flex-start} }
+.contact-form .cf-submit{
+  min-height:48px;min-width:190px;background:var(--cf-accent);color:var(--navy);
+  box-shadow:0 8px 22px rgba(232,184,124,.28),inset 0 1px 0 rgba(255,255,255,.3);
+}
+.contact-form .cf-submit:hover:not(:disabled){filter:brightness(1.07);box-shadow:0 12px 30px rgba(232,184,124,.42)}
+.contact-form .cf-submit:focus-visible{outline:2px solid var(--cf-accent);outline-offset:4px}
+.contact-form .cf-submit:active:not(:disabled){scale:.96}
+.contact-form .cf-submit:disabled{opacity:.55;box-shadow:none}
+.contact-form .cf-submit:disabled::before{display:none}
+.contact-form .cf-submit[data-state="loading"]{opacity:1}
+.contact-form .cf-submit[data-state="success"]{opacity:1;background:var(--sage)}
+.cf-ico{display:grid;place-items:center;width:18px;height:18px}
+.cf-spinner{display:none;width:18px;height:18px;animation:cfSpin .9s linear infinite}
+.cf-spinner circle{
+  fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;
+  stroke-dasharray:40 57;animation:cfDash 1.4s ease-in-out infinite;
+}
+.cf-submit[data-state="loading"] .cf-ico i{display:none}
+.cf-submit[data-state="loading"] .cf-spinner{display:block}
+@keyframes cfSpin{to{transform:rotate(360deg)}}
+@keyframes cfDash{0%,100%{stroke-dasharray:12 57}50%{stroke-dasharray:42 57}}
+
+/* ---------- confirm + result panels ---------- */
+.cf-confirm,.cf-result{
+  margin-top:16px;padding:14px 18px;border-radius:10px;
+  background:rgba(141,182,176,.12);border:1px solid var(--sage);
+  font-size:14px;animation:cfIn .35s var(--ease-out);
+}
+.cf-confirm p{color:var(--text-dim)}
+.cf-confirm strong{display:block;margin:2px 0 12px;color:var(--silver);overflow-wrap:anywhere}
+.cf-actions{display:flex;gap:8px;flex-wrap:wrap}
+.cf-actions .btn{min-height:40px}
+.cf-result{display:flex;align-items:center;gap:14px;color:var(--silver)}
+.cf-check{width:44px;height:44px;flex:none;fill:none;stroke:var(--sage);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.cf-check circle,.cf-check path{stroke-dasharray:1;animation:cfDraw .6s var(--ease-out) both}
+.cf-check path{animation-delay:.45s}
+@keyframes cfDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes cfIn{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+.cf-result.is-error{border-color:#e87c7c;background:rgba(232,124,124,.1)}
+.cf-result.is-error .cf-check{display:none}
+
+/* ---------- notes + field errors ---------- */
+.cf-note{margin-top:12px;font-size:13px;color:var(--text-dim)}
+.cf-legal{margin-top:14px;font-size:11.5px;line-height:1.5;color:var(--text-muted)}
+.cf-legal a{text-decoration:underline}
+.contact-form .form-group.error input,.contact-form .form-group.error textarea{
+  border-color:#e87c7c;box-shadow:0 0 0 3px rgba(232,124,124,.3);
+}
+.contact-form input.cf-shake{animation:cfShake .45s var(--ease)}
+@keyframes cfShake{0%,100%{translate:0}20%,60%{translate:-7px}40%,80%{translate:7px}}
+
+/* the floating reCAPTCHA badge would cover the back-to-top button;
+   Google allows hiding it when the .cf-legal text is shown */
+.grecaptcha-badge{visibility:hidden}
+
+@media (max-width:420px){
+  .contact-info,.contact-form{padding:20px 16px}
+  .contact-form .cf-submit{min-width:170px}
+}
+@media (prefers-reduced-motion:reduce){
+  .cf-spinner,.cf-spinner circle,.contact-form input.cf-shake,.cf-confirm,.cf-result,.cf-check circle,.cf-check path{animation:none !important}
+}

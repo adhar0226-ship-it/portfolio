@@ -134,6 +134,7 @@
 <link rel="stylesheet" href="style.css">
 
 <script src="script.js" defer></script>
+<script type="module" src="contact.js"></script>
 
 </head>
 
@@ -1147,35 +1148,62 @@
         </div>
       </div>
 
-      <form class="contact-form glass reveal delay-1" id="contactForm" action="https://www.linkedin.com/in/abhigyan-dhar-b37068423/" method="POST" novalidate>
+      <form class="contact-form glass reveal delay-1" id="contactForm" novalidate>
         <div class="form-row">
           <div class="form-group">
             <label for="name">Your Name</label>
-            <input id="name" name="name" type="text" placeholder="John Doe" required />
-            <span class="err-msg">Please enter your name</span>
+            <input id="name" name="name" type="text" placeholder="John Doe" autocomplete="name" aria-describedby="nameErr" required />
+            <span class="err-msg" id="nameErr">Please enter your name</span>
           </div>
           <div class="form-group">
             <label for="email">Email Address</label>
-            <input id="email" name="email" type="email" placeholder="john@example.com" required />
-            <span class="err-msg">Please enter a valid email</span>
+            <input id="email" name="email" type="email" placeholder="john@example.com" autocomplete="email" aria-describedby="emailErr" required />
+            <span class="err-msg" id="emailErr">Please enter a valid email</span>
           </div>
         </div>
         <div class="form-group">
           <label for="subject">Subject</label>
-          <input id="subject" name="subject" type="text" placeholder="What's this about?" />
-          <span class="err-msg">Subject is required</span>
+          <input id="subject" name="subject" type="text" placeholder="What's this about?" aria-describedby="subjectErr" />
+          <span class="err-msg" id="subjectErr">Subject is too long</span>
         </div>
         <div class="form-group">
           <label for="message">Your Message</label>
-          <textarea id="message" name="message" placeholder="Tell me about your project..." required></textarea>
-          <span class="err-msg">Please write a message</span>
+          <textarea id="message" name="message" placeholder="Tell me about your project..." aria-describedby="messageErr" required></textarea>
+          <span class="err-msg" id="messageErr">Please write a message</span>
         </div>
-        <button type="submit" class="btn btn-primary magnetic" style="width: 100%; justify-content: center; background-color: #cccccc; color: #666666; cursor: not-allowed; border: 1px solid #999999;" disabled>
-            <i class="fa-regular fa-paper-plane"></i> <!--Send Message --> **Currently Unavailable**
-        </button>
-        <div class="form-success" id="formSuccess" role="status">
-          <i class="fa-solid fa-circle-check"></i> Thanks! Your message has been sent successfully.
+
+        <div class="cf-row">
+          <button type="submit" class="btn btn-primary cf-submit magnetic" id="cfSubmit" data-state="idle" disabled>
+            <span class="cf-ico" aria-hidden="true">
+              <i class="fa-regular fa-paper-plane"></i>
+              <svg class="cf-spinner" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>
+            </span>
+            <span class="cf-label">Send Message</span>
+          </button>
         </div>
+        <p class="cf-note" id="cfNote" hidden></p>
+
+        <div class="cf-confirm" id="cfConfirm" role="group" aria-labelledby="cfConfirmTitle" hidden>
+          <p id="cfConfirmTitle">Please check your email. My reply goes here:</p>
+          <strong id="cfConfirmEmail"></strong>
+          <div class="cf-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="cfYes">Yes, send it</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="cfEdit">Edit email</button>
+          </div>
+        </div>
+
+        <div class="cf-result" id="cfResult" hidden>
+          <svg class="cf-check" viewBox="0 0 56 56" aria-hidden="true"><circle pathLength="1" cx="28" cy="28" r="25"/><path pathLength="1" d="M17 29l8 8 15-17"/></svg>
+          <span id="cfResultText"></span>
+        </div>
+        <p class="sr-only" id="cfLive" role="status" aria-live="polite"></p>
+        <noscript><p class="cf-note">Sending needs JavaScript. You can reach me on LinkedIn instead.</p></noscript>
+
+        <p class="cf-legal">
+          What you enter is stored only so I can reply. Protected by reCAPTCHA; Google's
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a> and
+          <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a> apply.
+        </p>
       </form>
     </div>
   </div>

@@ -514,29 +514,7 @@ $$('.btn').forEach(btn => {
   btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 })();
 
-/* =========================================================
-   16. CONTACT FORM (frontend validation)
-   ========================================================= */
-(() => {
-  const form = $('#contactForm');
-  const success = $('#formSuccess');
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    let valid = true;
-    $$('.form-group', form).forEach(g => g.classList.remove('error'));
-
-    const name = $('#name'), email = $('#email'), message = $('#message');
-    if (!name.value.trim()) { name.closest('.form-group').classList.add('error'); valid = false; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) { email.closest('.form-group').classList.add('error'); valid = false; }
-    if (!message.value.trim()) { message.closest('.form-group').classList.add('error'); valid = false; }
-
-    if (valid) {
-      success.classList.add('show');
-      form.reset();
-      setTimeout(() => success.classList.remove('show'), 5000);
-    }
-  });
-})();
+/* 16. CONTACT FORM: handled by contact.js */
 
 
 /* =========================================================
