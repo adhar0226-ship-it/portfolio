@@ -544,14 +544,6 @@ $$('.btn').forEach(btn => {
 $('#year').textContent = new Date().getFullYear();
 
 /* =========================================================
-   20. HIRE ME button - opens contact
-   ========================================================= */
-$('#hireMeBtn')?.addEventListener('click', (e) => {
-  e.preventDefault();
-  document.querySelector('#contact').scrollIntoView({ behavior: 'smooth' });
-});
-
-/* =========================================================
    21. HERO HUD (interactive SVG viewfinder over the portrait)
    ========================================================= */
 (() => {
@@ -660,9 +652,9 @@ $('#hireMeBtn')?.addEventListener('click', (e) => {
   const rail = $('#rail');
   if (!rail) return;
   const defs = [
-    ['home', 'Home'], ['about', 'About'], ['skills', 'Skills'], ['timeline', 'Journey'],
-    ['services', 'Services'], ['projects', 'Work'], ['gallery', 'Gallery'],
-    ['certifications', 'Certs'], ['awards', 'Awards'], ['blog', 'Blog'], ['contact', 'Contact']
+    ['home', 'Home'], ['projects', 'Work'], ['about', 'About'], ['skills', 'Skills'], ['timeline', 'Journey'],
+    ['services', 'Services'], ['certifications', 'Certs'], ['awards', 'Awards'], ['blog', 'Blog'],
+    ['gallery', 'Gallery'], ['contact', 'Contact']
   ].filter(d => document.getElementById(d[0]));
   const n = defs.length, gap = 26, W = 110, x = 100, H = (n - 1) * gap + 16;
   const svg = svgEl('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}` }, rail);
@@ -706,9 +698,9 @@ $('#hireMeBtn')?.addEventListener('click', (e) => {
     const p = Object.fromEntries(fmt.formatToParts(new Date()).map(x => [x.type, x.value]));
     const hour = parseInt(p.hour, 10) % 24;
     clock.textContent = `${p.hour}:${p.minute}:${p.second}`;
-    const open = p.weekday !== 'Sun' && hour >= 9 && hour < 20;
+    const open = p.weekday !== 'Sun' && hour >= 8 && hour < 20;
     status.classList.toggle('on', open);
-    status.textContent = open ? 'Online now' : 'Away - back 9 AM IST, Mon-Sat';
+    status.textContent = open ? 'Online now' : 'Away - back 8 AM IST, Mon-Sat';
   };
   tick();
   setInterval(tick, 1000);
@@ -1456,12 +1448,12 @@ $('#hireMeBtn')?.addEventListener('click', (e) => {
       '<span class="cx-c">// about.js - big dreams, built brick by brick</span>',
       '<span class="cx-k">const</span> <span class="cx-v">abhigyan</span> = {',
       '  <span class="cx-p">roles</span>: [<span class="cx-s">"Web Developer"</span>, <span class="cx-s">"AI Integrator"</span>],',
-      '  <span class="cx-p">mindset</span>: <span class="cx-s">"Average is the enemy."</span>,',
+      '  <span class="cx-p">mindset</span>: <span class="cx-s">"Real problem, solved properly."</span>,',
       '  <span class="cx-p">stack</span>: [<span class="cx-s">"HTML5"</span>, <span class="cx-s">"CSS3"</span>, <span class="cx-s">"JavaScript"</span>, <span class="cx-s">"Python"</span>],',
       '  <span class="cx-p">education</span>: <span class="cx-s">"Diploma in Electronics &amp; Telecommunication"</span>,',
       '  <span class="cx-p">location</span>: <span class="cx-s">"India"</span>,',
       '  <span class="cx-p">curious</span>: <span class="cx-b">true</span>,',
-      '  <span class="cx-p">openToWork</span>: <span class="cx-b">true</span>,',
+      '  <span class="cx-p">currently</span>: <span class="cx-s">"Intern at UptoSkills"</span>,',
       '  <span class="cx-k">build</span>() { <span class="cx-k">return</span> <span class="cx-s">"brick by brick"</span>; }',
       '};',
       '',
@@ -1471,7 +1463,7 @@ $('#hireMeBtn')?.addEventListener('click', (e) => {
       `<div class="cx-code-bar"><span class="cx-dots"><i></i><i></i><i></i></span><span class="cx-file">about.js</span>` +
       `<button type="button" class="cx-copy" aria-label="Copy code"><i class="fa-regular fa-copy"></i><span>copy</span></button></div>` +
       `<pre class="cx-pre" tabindex="0"><code>${L.map((l, i) => `<span class="cx-ln" style="--i:${i}">${l || ' '}</span>`).join('')}</code></pre>` +
-      `<div class="cx-code-foot"><span>UTF-8</span><span>JavaScript</span><span class="cx-live"><b></b>open to work</span></div>`));
+      `<div class="cx-code-foot"><span>UTF-8</span><span>JavaScript</span><span class="cx-live"><b></b>interning</span></div>`));
     grid.after(card);
 
     const btn = q('.cx-copy', card), label = q('span', btn);
@@ -1481,39 +1473,6 @@ $('#hireMeBtn')?.addEventListener('click', (e) => {
       label.textContent = ok ? 'copied' : 'press ctrl+c';
       setTimeout(() => { btn.classList.remove('done'); label.textContent = 'copy'; }, 1600);
     });
-  })();
-
-  /* =====================================================
-     6. SKILLS - CLI readout that follows the tabs
-     ===================================================== */
-  (() => {
-    const layout = q('.skills-layout'); if (!layout) return;
-    const panel = rv(el('div', 'cx-cli glass',
-      `<div class="cx-code-bar"><span class="cx-dots"><i></i><i></i><i></i></span><span class="cx-file">skills.sh</span><span class="cx-cmd"></span></div><div class="cx-cli-body"></div>`));
-    layout.after(panel);
-    const body = q('.cx-cli-body', panel), cmd = q('.cx-cmd', panel);
-
-    const render = () => {
-      const tab = q('.skill-tab.active'), cat = tab ? tab.dataset.cat : 'tech';
-      const g = q(`[data-group="${cat}"]`); if (!g) return;
-      let rows;
-      if (cat === 'soft') {
-        rows = qa('.soft-skill span', g).map((s) => `<div class="cx-row cx-soft"><span class="cx-n"><b>✓</b>${esc(s.textContent)}</span></div>`);
-      } else {
-        rows = qa('.skill-card', g)
-          .map((c) => ({ n: q('.skill-name', c).textContent, p: +q('.fill', c).dataset.pct }))
-          .sort((a, b) => b.p - a.p)
-          .map((r, i) => `<div class="cx-row" style="--i:${i}"><span class="cx-n">${esc(r.n)}</span><span class="cx-bar"><i style="--p:${r.p}%"></i></span><span class="cx-pc">${r.p}%</span></div>`);
-      }
-      cmd.textContent = cat === 'soft' ? `$ skills --group ${cat}` : `$ skills --group ${cat} --sort desc`;
-      body.classList.toggle('soft', cat === 'soft');
-      const seen = panel.classList.contains('cx-in');
-      panel.classList.remove('cx-in'); void panel.offsetWidth;
-      body.innerHTML = rows.join('');
-      if (seen) panel.classList.add('cx-in');
-    };
-    qa('.skill-tab').forEach((t) => t.addEventListener('click', render));
-    render();
   })();
 
   /* =====================================================
@@ -1554,11 +1513,11 @@ $('#hireMeBtn')?.addEventListener('click', (e) => {
       if (a) { try { host = new URL(a.href).host; live = true; } catch (_) {} }
       if (!live) {
         const p = qa('.project-body p', card).find((x) => /^\*.+\*$/.test(x.textContent.trim()));
-        host = p ? p.textContent.replace(/\*/g, '').trim().toLowerCase() : 'in progress';
+        host = p ? p.textContent.replace(/\*/g, '').trim().toLowerCase() : (th.parentElement.querySelector('h4')?.textContent || '').toLowerCase();
       }
       th.append(el('div', 'cx-chrome',
         `<span class="cx-dots"><i></i><i></i><i></i></span><span class="cx-url">${esc(host)}</span>` +
-        `<span class="cx-stat ${live ? 'live' : 'wip'}"><b></b>${live ? 'live' : 'building'}</span>`));
+        `${live || card.textContent.includes('Paused') ? `<span class="cx-stat ${live ? 'live' : 'wip'}"><b></b>${live ? 'live' : 'paused'}</span>` : ''}`));
     });
   })();
 
@@ -1566,37 +1525,6 @@ $('#hireMeBtn')?.addEventListener('click', (e) => {
      10. GALLERY - frame counters
      ===================================================== */
   qa('.gallery-item').forEach((g, i) => g.setAttribute('data-cx-fn', 'IMG_' + String(i + 1).padStart(3, '0')));
-
-  /* =====================================================
-     11. CERTIFICATIONS - live grep
-     ===================================================== */
-  (() => {
-    const grid = q('.cert-grid'); if (!grid) return;
-    const cards = qa('.cert-card', grid); if (!cards.length) return;
-    const bar = rv(el('div', 'cx-grep',
-      `<label class="cx-prompt" for="cxGrep">$ grep -i</label>` +
-      `<input id="cxGrep" type="search" placeholder="ai, google, nasa…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Filter certifications">` +
-      `<span class="cx-count" aria-live="polite"></span>`));
-    const empty = el('p', 'cx-empty', 'no matches - try “ai” or “google”');
-    empty.hidden = true;
-    grid.before(bar); grid.after(empty);
-    const input = q('input', bar), count = q('.cx-count', bar);
-    const index = cards.map((c) => (c.textContent + ' ' + qa('img', c).map((i) => i.alt).join(' ')).toLowerCase().replace(/\s+/g, ' '));
-    const apply = () => {
-      const terms = input.value.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
-      let n = 0;
-      cards.forEach((c, i) => {
-        const hit = !terms.length || terms.some((t) => index[i].includes(t));
-        c.classList.toggle('cx-off', !hit);
-        if (hit) n++;
-      });
-      count.textContent = `${n}/${cards.length}`;
-      empty.hidden = n > 0;
-    };
-    input.addEventListener('input', apply);
-    input.addEventListener('keydown', (e) => { if (e.key === 'Escape' && input.value) { input.value = ''; apply(); } });
-    apply();
-  })();
 
   /* =====================================================
      12. QUICK JUMP - command palette (Ctrl/Cmd + K, or "/")
@@ -1635,14 +1563,20 @@ $('#hireMeBtn')?.addEventListener('click', (e) => {
       if (t) t.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
     };
     const secs = [
-      ['home', 'Home', 'fa-solid fa-house'], ['about', 'About', 'fa-solid fa-user'], ['skills', 'Skills', 'fa-solid fa-bolt'],
-      ['timeline', 'Journey', 'fa-solid fa-timeline'], ['services', 'Services', 'fa-solid fa-grip'], ['projects', 'Work', 'fa-solid fa-rocket'],
-      ['gallery', 'Gallery', 'fa-solid fa-image'], ['certifications', 'Certifications', 'fa-solid fa-certificate'],
-      ['awards', 'Awards', 'fa-solid fa-trophy'], ['blog', 'Blog', 'fa-solid fa-pen'], ['contact', 'Contact', 'fa-solid fa-envelope']
+      ['home', 'Home', 'fa-solid fa-house'],
+      ['projects', 'Work', 'fa-solid fa-rocket'],
+      ['about', 'About', 'fa-solid fa-user'],
+      ['skills', 'Skills', 'fa-solid fa-bolt'],
+      ['timeline', 'Journey', 'fa-solid fa-timeline'],
+      ['services', 'Services', 'fa-solid fa-grip'],
+      ['certifications', 'Certifications', 'fa-solid fa-certificate'],
+      ['awards', 'Awards', 'fa-solid fa-trophy'],
+      ['blog', 'Blog', 'fa-solid fa-pen'],
+      ['gallery', 'Gallery', 'fa-solid fa-image'],
+      ['contact', 'Contact', 'fa-solid fa-envelope']
     ].filter((s) => document.getElementById(s[0]));
 
     const cmds = secs.map(([id, name, icon]) => ({ label: 'Go to ' + name, icon, tag: 'jump', kw: id, run: go(id) }));
-    cmds.push({ label: 'Hire me', icon: 'fa-solid fa-handshake', tag: 'jump', kw: 'contact talk work', run: go('contact') });
 
     qa('.project-card').forEach((card) => {
       const a = q('.project-actions a[href]', card), h = q('h4', card);
@@ -1653,7 +1587,6 @@ $('#hireMeBtn')?.addEventListener('click', (e) => {
       if (a) cmds.push({ label: 'Open ' + n, icon, tag: 'link', kw: 'social profile', run: () => window.open(a.href, '_blank', 'noopener') });
     });
     cmds.push(
-      { label: 'Toggle tech music', icon: 'fa-solid fa-music', tag: 'action', kw: 'music audio mute', run: () => { const b = q('#musicToggle'); if (b) b.click(); } },
       { label: 'Back to top', icon: 'fa-solid fa-arrow-up', tag: 'action', kw: 'scroll up', run: () => scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' }) },
       { label: 'Copy page link', icon: 'fa-solid fa-link', tag: 'action', kw: 'share url', run: async () => { toast((await copyText(location.href.split('#')[0])) ? 'Link copied' : 'Could not copy link'); } },
       { label: 'Run matrix rain', icon: 'fa-solid fa-terminal', tag: 'easter egg', kw: 'matrix konami fun', run: rain }
@@ -1885,8 +1818,7 @@ $('#hireMeBtn')?.addEventListener('click', (e) => {
     const row = el('div', 'cx-chips',
       `<span class="cx-chip"><b data-to="${certs}">0</b>certificates</span>` +
       `<span class="cx-chip"><b data-to="${cards.length}">0</b>providers</span>`);
-    const anchor = q('.cx-grep') || grid;
-    anchor.before(row);
+    grid.before(row);
     qa('b', row).forEach((b) => inView(b, () => {
       const to = +b.dataset.to, t0 = performance.now(), dur = 1400;
       const step = (now) => {
@@ -1950,7 +1882,7 @@ $('#hireMeBtn')?.addEventListener('click', (e) => {
     const band = el('section', 'cx-cta',
       `<a href="#contact" class="cx-cta-link">` +
       `<span class="cx-cta-k">// next up</span>` +
-      `<span class="cx-cta-t">Average is the enemy.</span>` +
+      `<span class="cx-cta-t">Real problem, solved properly.</span>` +
       `<span class="cx-cta-s">Start a conversation <i class="fa-solid fa-arrow-right"></i></span></a>`);
     band.setAttribute('aria-label', 'Get in touch');
     contact.before(band);
@@ -1982,7 +1914,7 @@ $('#hireMeBtn')?.addEventListener('click', (e) => {
 
 
 /* =========================================================
-   31. QUICK JUMP BUTTON + TECH MUSIC + LANDLINE PHONE
+   31. QUICK JUMP BUTTON + LANDLINE PHONE
    (additive - paste at the VERY END of script.js, AFTER script-addon-2.js)
    Needs style-addon-3.css at the end of style.css.
    No existing markup, style or script is changed, and nothing
@@ -2009,181 +1941,6 @@ $('#hireMeBtn')?.addEventListener('click', (e) => {
     if (pill) pill.click();
     else document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }));
   });
-})();
-
-/* ---------------------------------------------------------
-   B. TECH MUSIC - built entirely with the Web Audio API.
-      No audio files, no external sources. A 4-bar loop at
-      118 BPM: four-on-the-floor kick, clap, hats, a sub bass
-      that ducks under the kick, and a filtered saw arpeggio
-      through a ping-pong-style delay. A minor pentatonic, no
-      pads, no sweet chords - just a driving tech groove.
-      The existing toggle button is cloned (same look, same
-      id) so the old soft-pad engine's click handler is gone.
-   --------------------------------------------------------- */
-(() => {
-  const old = document.querySelector('#musicToggle');
-  let btn;
-  if (old) {
-    btn = old.cloneNode(true);
-    old.replaceWith(btn);
-  } else {
-    // the visible music button has been deleted from index.html: keep an invisible control,
-    // so the "Toggle ambient sound" command in Quick jump (Ctrl/Cmd + K) still starts/stops the music
-    btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = 'musicToggle';
-    btn.style.display = 'none';
-    btn.setAttribute('aria-hidden', 'true');
-    btn.tabIndex = -1;
-    document.body.appendChild(btn);
-  }
-  const AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) { btn.hidden = true; return; }
-  const icon = btn.querySelector('#musicIcon');
-  btn.setAttribute('aria-label', 'Toggle tech music');
-  btn.setAttribute('aria-pressed', 'false');
-  btn.title = 'Tech music';
-
-  const BPM = 118, STEP = 60 / BPM / 4, LEVEL = 0.42;
-  const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
-  const ARP_A = [57, 0, 64, 69,  0, 67, 64, 0,  60, 0, 64, 67,  72, 67, 64, 0];
-  const ARP_B = [57, 64, 0, 69,  72, 0, 69, 64,  62, 0, 67, 64,  60, 0, 64, 0];
-  const ARP = [ARP_A, ARP_A, ARP_B, ARP_A];
-  const ROOT = [33, 33, 33, 31];            // A1 A1 A1 G1
-
-  let ctx, master, comp, duck, arpF, noiseBuf;
-  let playing = false, step = 0, nextT = 0, timer = 0, offT = 0;
-
-  const build = () => {
-    ctx = new AC();
-    master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
-    comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 4;
-    comp.attack.value = 0.004; comp.release.value = 0.18;
-    comp.connect(master);
-
-    duck = ctx.createGain(); duck.connect(comp);          // bass + arp ride this, so the kick can "pump" them
-
-    arpF = ctx.createBiquadFilter(); arpF.type = 'lowpass'; arpF.frequency.value = 1400; arpF.Q.value = 5;
-    const lfo = ctx.createOscillator(), lfoG = ctx.createGain();
-    lfo.frequency.value = 0.07; lfoG.gain.value = 900;     // slow filter sweep, 500 - 2300 Hz
-    lfo.connect(lfoG); lfoG.connect(arpF.frequency); lfo.start();
-    arpF.connect(duck);
-
-    const dly = ctx.createDelay(1), fb = ctx.createGain(), tone = ctx.createBiquadFilter(), wet = ctx.createGain();
-    dly.delayTime.value = STEP * 3;                        // dotted eighth
-    fb.gain.value = 0.34; tone.type = 'lowpass'; tone.frequency.value = 2200; wet.gain.value = 0.35;
-    arpF.connect(dly); dly.connect(tone); tone.connect(fb); fb.connect(dly); tone.connect(wet); wet.connect(duck);
-
-    noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-    const d = noiseBuf.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  };
-
-  /* ----- voices ----- */
-  const kick = (t) => {
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = 'sine';
-    o.frequency.setValueAtTime(155, t);
-    o.frequency.exponentialRampToValueAtTime(44, t + 0.12);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.95, t + 0.004);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
-    o.connect(g); g.connect(comp);
-    o.start(t); o.stop(t + 0.32);
-  };
-  const noise = (t, type, freq, qv, gain, dur) => {
-    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-    s.buffer = noiseBuf;
-    f.type = type; f.frequency.value = freq; f.Q.value = qv;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(gain, t + 0.002);
-    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    s.connect(f); f.connect(g); g.connect(comp);
-    s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
-  };
-  const clap = (t) => { noise(t, 'bandpass', 1600, 0.9, 0.38, 0.16); noise(t + 0.013, 'bandpass', 1900, 0.9, 0.3, 0.12); };
-  const bass = (t, note) => {
-    const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-    o.type = 'sawtooth'; o.frequency.value = hz(note);
-    f.type = 'lowpass'; f.Q.value = 6;
-    f.frequency.setValueAtTime(700, t); f.frequency.exponentialRampToValueAtTime(140, t + 0.16);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.42, t + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.001, t + STEP * 1.7);
-    o.connect(f); f.connect(g); g.connect(duck);
-    o.start(t); o.stop(t + STEP * 1.8);
-  };
-  const pluck = (t, note) => {
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.085, t + 0.006);
-    g.gain.exponentialRampToValueAtTime(0.001, t + STEP * 2.2);
-    [-7, 7].forEach((det) => {
-      const o = ctx.createOscillator();
-      o.type = 'sawtooth'; o.frequency.value = hz(note); o.detune.value = det;
-      o.connect(g); o.start(t); o.stop(t + STEP * 2.3);
-    });
-    g.connect(arpF);
-  };
-
-  /* ----- sequencer (looks 140 ms ahead, so timing never wobbles) ----- */
-  const sched = (n, t) => {
-    const bar = (n >> 4) & 3, s = n & 15;
-    if (s % 4 === 0) {
-      kick(t);
-      duck.gain.setValueAtTime(0.45, t);
-      duck.gain.linearRampToValueAtTime(1, t + STEP * 3.2);
-    }
-    if (s === 4 || s === 12) clap(t);
-    if (s % 4 === 2) noise(t, 'highpass', 6500, 0.7, 0.13, 0.16);        // open hat on the off-beat
-    else if (s % 2 === 1) noise(t, 'highpass', 7200, 0.7, 0.09, 0.045);  // closed hat ticks
-    if (s === 2 || s === 6 || s === 10 || s === 14) bass(t, ROOT[bar]);
-    const note = ARP[bar][s];
-    if (note) pluck(t, note);
-  };
-  const tick = () => {
-    while (nextT < ctx.currentTime + 0.14) {
-      sched(step, nextT);
-      nextT += STEP;
-      step = (step + 1) & 63;
-    }
-  };
-
-  const ui = (on) => {
-    btn.classList.toggle('playing', on);
-    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    if (icon) icon.className = on ? 'fa-solid fa-music' : 'fa-solid fa-volume-xmark';
-  };
-  const play = () => {
-    if (!ctx) build();
-    clearTimeout(offT);
-    playing = true; ui(true);
-    const go = () => {
-      if (!playing) return;
-      clearInterval(timer);
-      step = 0; nextT = ctx.currentTime + 0.08;
-      timer = setInterval(tick, 40);
-      tick();
-      master.gain.cancelScheduledValues(ctx.currentTime);
-      master.gain.setTargetAtTime(LEVEL, ctx.currentTime, 0.3);
-    };
-    const r = ctx.resume();
-    if (r && r.then) r.then(go, go); else go();
-  };
-  const stop = () => {
-    if (!playing) return;
-    playing = false; ui(false);
-    clearInterval(timer);
-    const t = ctx.currentTime;
-    master.gain.cancelScheduledValues(t);
-    master.gain.setTargetAtTime(0, t, 0.12);
-    offT = setTimeout(() => { if (!playing) ctx.suspend(); }, 800);
-  };
-
-  btn.addEventListener('click', () => (playing ? stop() : play()));
-  document.addEventListener('visibilitychange', () => { if (document.hidden && playing) stop(); });
 })();
 
 /* ---------------------------------------------------------

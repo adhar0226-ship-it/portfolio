@@ -19,7 +19,7 @@
 
   <url>
     <loc>https://abhigyan-dhar.web.app/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-26</lastmod>
 
     <!-- Logo (favicon, navbar, footer) -->
     <image:image><image:loc>https://abhigyan-dhar.web.app/image/logo/logo.png</image:loc></image:image>
@@ -53,32 +53,8 @@
     <image:image><image:loc>https://abhigyan-dhar.web.app/image/com_logo/helsinki.webp</image:loc></image:image>
     <image:image><image:loc>https://abhigyan-dhar.web.app/image/com_logo/maryland.webp</image:loc></image:image>
     <image:image><image:loc>https://abhigyan-dhar.web.app/image/com_logo/nsdc.webp</image:loc></image:image>
-    <!-- Awards -->
-    <image:image><image:loc>https://abhigyan-dhar.web.app/image/achievement/img1.webp</image:loc></image:image>
-    <image:image><image:loc>https://abhigyan-dhar.web.app/image/achievement/img2.webp</image:loc></image:image>
-    <image:image><image:loc>https://abhigyan-dhar.web.app/image/achievement/img3.webp</image:loc></image:image>
-    <!-- Blog -->
-    <image:image><image:loc>https://abhigyan-dhar.web.app/image/blog/img1.webp</image:loc></image:image>
-    <image:image><image:loc>https://abhigyan-dhar.web.app/image/blog/img2.webp</image:loc></image:image>
-    <image:image><image:loc>https://abhigyan-dhar.web.app/image/blog/img3.webp</image:loc></image:image>
-    <image:image><image:loc>https://abhigyan-dhar.web.app/image/blog/img4.webp</image:loc></image:image>
   </url>
 
-  <url>
-    <loc>https://abhigyan-dhar.web.app/writing/wrt_1</loc>
-    <lastmod>2026-11-19</lastmod>
-  </url>
-  <url>
-    <loc>https://abhigyan-dhar.web.app/writing/wrt_2</loc>
-    <lastmod>2026-11-19</lastmod>
-  </url>
-  <url>
-    <loc>https://abhigyan-dhar.web.app/writing/wrt_3</loc>
-    <lastmod>2026-11-19</lastmod>
-  </url>
-  <url>
-    <loc>https://abhigyan-dhar.web.app/writing/wrt_4</loc>
-    <lastmod>2026-11-19</lastmod>
-  </url>
+  <!-- writing/ pages are left out until the posts are written -->
 
 </urlset>
