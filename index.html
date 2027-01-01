@@ -33,8 +33,8 @@
 <link rel="me" href="https://www.linkedin.com/in/abhigyan-dhar-b37068423/" />
 
 <!-- Icons -->
-<link rel="icon" type="image/png" href="image/logo/logo.png" />
-<link rel="apple-touch-icon" href="image/logo/logo.png" />
+<link rel="icon" type="image/png" href="image/logo/logo.webp" />
+<link rel="apple-touch-icon" href="image/logo/logo.webp" />
 
 <!-- Open Graph -->
 <meta property="og:type" content="website" />
@@ -124,7 +124,7 @@
 <title>Abhigyan Dhar - Perfectionist in Code & Vision</title>
 
 <!-- Favicon placeholder -->
-<link rel="icon" type="image/png" href="image/logo/logo.png" />
+<link rel="icon" type="image/png" href="image/logo/logo.webp" />
 
 <!-- Fonts & Icons -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -174,7 +174,7 @@
 <!-- ====================== NAVIGATION ====================== -->
 <nav class="nav" id="nav" aria-label="Primary">
   <a href="#home" class="brand">
-    <span class="brand-mark"><img src="image/logo/logo.png" alt="logo"></span>
+    <span class="brand-mark"><img src="image/logo/logo.webp" alt="logo"></span>
     <span>Abhigyan</span>
   </a>
   <ul class="nav-links">
@@ -302,128 +302,410 @@
       <p class="section-sub reveal delay-2">A few things I’ve built recently across web development, AI, and product design.</p>
     </div>
 
-    <div class="projects-grid" id="projectsGrid">
-      
+    <div class="stage glass reveal" id="treeStage">
+      <div class="stage-top">
+        <div class="stage-id">Abhigyan's Project Tree</div>
+      </div>
 
-      <!-- Project 1 -->
-      <article class="project-card reveal">
-        <div class="project-thumb">
-          <img src="image/project/portfolio.webp" alt="Abhigyan's Portfolio preview" loading="lazy" />
-          <div class="project-overlay">
-            <div class="project-tech">
-              <span>HTML</span><span>CSS</span><span>JS</span><span>Firebase</span>
-            </div>
-          </div>
-        </div>
-        <div class="project-body">
-          <h4>Abhigyan's Portfolio</h4>
-          <p>My own place on the internet: who I am, what I do, and a contact form (Firebase) so people can reach me.</p>
-          <p><strong>My part:</strong> the logic and workflow. <strong>Problem solved:</strong> it connects me with the world and gives people a direct way to get in touch.</p>
-          <div class="project-actions">
-            <a href="https://abhigyan-dhar.web.app/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm magnetic"><i class="fa-solid fa-up-right-from-square"></i> Live Demo</a>
-          </div>
-        </div>
-      </article>
+      <div class="stage-grid">
+        <figure class="tree-canvas" id="treeCanvas">
+          <!-- ============================================================
+               THE TREE
+               Static skeleton lives here. script.js grows the leaves, vines,
+               root chips, falling leaves and one fruit per project block
+               found in #project-data just below this section.
+               ============================================================ -->
+          <svg id="treeSvg" class="tree-svg" viewBox="0 0 1200 900" role="group"
+               aria-label="Interactive project tree. Each glowing apple is a project. Hover or focus a fruit for a quick look, click or press Enter to pin its details."
+               aria-describedby="treeHelp" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <!-- backdrop / ground -->
+              <radialGradient id="gBgGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#4E8A8B" stop-opacity=".34"/>
+                <stop offset="55%" stop-color="#1E4B56" stop-opacity=".2"/>
+                <stop offset="100%" stop-color="#081A27" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="gGround" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#8DB6B0" stop-opacity=".3"/>
+                <stop offset="55%" stop-color="#3F7C80" stop-opacity=".14"/>
+                <stop offset="100%" stop-color="#081A27" stop-opacity="0"/>
+              </radialGradient>
 
-      <!-- Project 2 -->
-      <article class="project-card reveal delay-1">
-        <div class="project-thumb">
-          <img src="image/project/vocalpace.webp" alt="Vocalpace" loading="lazy" />
-          <div class="project-overlay">
-            <div class="project-tech">
-              <span>HTML</span><span>CSS</span><span>localStorage</span>
-            </div>
-          </div>
-        </div>
-        <div class="project-body">
-          <h4>Vocalpace</h4>
-          <p>Simple speaking practice for people who want to be fluent in English: self-presentation, voice modulation, tongue twisters and a spin-a-topic challenge. It helped my own public speaking too.</p>
-          <p><strong>My part:</strong> the logic and keeping it easy to use. <strong>Problem solved:</strong> trust, with no sign-in and data kept in local storage.</p>
-          <div class="project-actions">
-            <a href="https://vocalpace.web.app" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm magnetic"><i class="fa-solid fa-up-right-from-square"></i> Live Demo</a>
-          </div>
-        </div>
-      </article>
+              <!-- trunk / branches / roots : teal + silver, never wood-brown -->
+              <linearGradient id="gTrunk" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#0A2833"/>
+                <stop offset="28%" stop-color="#173F4B"/>
+                <stop offset="56%" stop-color="#2A5A63"/>
+                <stop offset="78%" stop-color="#4C8183"/>
+                <stop offset="93%" stop-color="#8DB6B0"/>
+                <stop offset="100%" stop-color="#C8E0DB"/>
+              </linearGradient>
+              <linearGradient id="gTrunkShade" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#081A27" stop-opacity="0"/>
+                <stop offset="55%" stop-color="#081A27" stop-opacity=".12"/>
+                <stop offset="100%" stop-color="#031018" stop-opacity=".72"/>
+              </linearGradient>
+              <linearGradient id="gTrunkHi" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#EAF6F3" stop-opacity=".85"/>
+                <stop offset="50%" stop-color="#8DB6B0" stop-opacity=".55"/>
+                <stop offset="100%" stop-color="#5D8383" stop-opacity=".2"/>
+              </linearGradient>
+              <linearGradient id="gVein" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0%" stop-color="#8DB6B0" stop-opacity=".2"/>
+                <stop offset="45%" stop-color="#C8EDE6" stop-opacity=".95"/>
+                <stop offset="100%" stop-color="#8DB6B0" stop-opacity=".35"/>
+              </linearGradient>
+              <linearGradient id="gBranch" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#2C6069"/>
+                <stop offset="55%" stop-color="#3E7478"/>
+                <stop offset="100%" stop-color="#6C9E9B"/>
+              </linearGradient>
+              <linearGradient id="gBranchHi" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#C8E0DB" stop-opacity=".35"/>
+                <stop offset="100%" stop-color="#8DB6B0" stop-opacity=".85"/>
+              </linearGradient>
+              <linearGradient id="gRoot" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#629491"/>
+                <stop offset="45%" stop-color="#376872"/>
+                <stop offset="100%" stop-color="#2E5763" stop-opacity=".4"/>
+              </linearGradient>
 
-      <article class="project-card reveal delay-2">
-        <div class="project-thumb">
-          <img src="image/project/nowari.webp" alt="Nowari" loading="lazy" onerror="this.remove()" />
-          <div class="project-overlay">
-            <div class="project-tech">
-              <span>Event RSVP</span>
-            </div>
-          </div>
-        </div>
-        <div class="project-body">
-          <h4>Nowari</h4>
-          <p>Hosts are often unsure how many guests will come. Nowari takes RSVPs straight from the guests, and the caterer (vendor) gets the information they need too.</p>
-          <p><strong>My part:</strong> the logic and workflow. <strong>Problem solved:</strong> similar tools stop at host and guest; adding the vendor means the caterer no longer has to chase the host for numbers.</p>
-          <div class="project-actions">
-            <a href="https://nowari.web.app" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm magnetic"><i class="fa-solid fa-up-right-from-square"></i> Live Demo</a>
-          </div>
-        </div>
-      </article>
+              <!-- crown + leaves -->
+              <radialGradient id="gCrownMass" cx="42%" cy="38%" r="65%">
+                <stop offset="0%" stop-color="#2D6570" stop-opacity=".92"/>
+                <stop offset="55%" stop-color="#173F4C" stop-opacity=".85"/>
+                <stop offset="100%" stop-color="#0C2733" stop-opacity=".35"/>
+              </radialGradient>
+              <linearGradient id="gLeafA" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#9CC7C1"/>
+                <stop offset="48%" stop-color="#4F8688"/>
+                <stop offset="100%" stop-color="#17414E"/>
+              </linearGradient>
+              <linearGradient id="gLeafB" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#D3E6E2"/>
+                <stop offset="45%" stop-color="#8DB6B0"/>
+                <stop offset="100%" stop-color="#3A6E76"/>
+              </linearGradient>
+              <linearGradient id="gLeafC" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#3F7C80"/>
+                <stop offset="60%" stop-color="#1F4C58"/>
+                <stop offset="100%" stop-color="#0A2531"/>
+              </linearGradient>
+              <linearGradient id="gLeafD" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#EAF6F3"/>
+                <stop offset="55%" stop-color="#A9CECA"/>
+                <stop offset="100%" stop-color="#5D8383"/>
+              </linearGradient>
+              <linearGradient id="gVine" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#6F9E9B" stop-opacity=".25"/>
+                <stop offset="40%" stop-color="#8DB6B0" stop-opacity=".9"/>
+                <stop offset="100%" stop-color="#C8CDCF" stop-opacity=".55"/>
+              </linearGradient>
 
-      <article class="project-card reveal">
-        <div class="project-thumb">
-          <img src="image/project/spam_classifier.webp" alt="Spam Classifier" loading="lazy" onerror="this.remove()" />
-          <div class="project-overlay">
-            <div class="project-tech">
-              <span>Python</span><span>NLTK</span><span>NumPy</span>
-            </div>
+              <!-- fruit -->
+              <radialGradient id="gHalo" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#C8EDE6" stop-opacity=".55"/>
+                <stop offset="50%" stop-color="#8DB6B0" stop-opacity=".2"/>
+                <stop offset="100%" stop-color="#8DB6B0" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="gApple" cx="34%" cy="26%" r="82%">
+                <stop offset="0%" stop-color="#F2FBF9"/>
+                <stop offset="16%" stop-color="#CFE9E4"/>
+                <stop offset="40%" stop-color="#9CC5BF"/>
+                <stop offset="68%" stop-color="#5B8F91"/>
+                <stop offset="90%" stop-color="#2C5A67"/>
+                <stop offset="100%" stop-color="#1A4350"/>
+              </radialGradient>
+              <radialGradient id="gAppleShade" cx="72%" cy="92%" r="75%">
+                <stop offset="0%" stop-color="#061A25" stop-opacity=".75"/>
+                <stop offset="55%" stop-color="#0A2530" stop-opacity=".22"/>
+                <stop offset="100%" stop-color="#0A2530" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="gStem" x1="0" y1="1" x2="1" y2="0">
+                <stop offset="0%" stop-color="#3D7078"/>
+                <stop offset="100%" stop-color="#C8E0DB"/>
+              </linearGradient>
+              <linearGradient id="gLeafFruit" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#B7DAD5"/>
+                <stop offset="50%" stop-color="#6C9F9D"/>
+                <stop offset="100%" stop-color="#2E606B"/>
+              </linearGradient>
+              <linearGradient id="gPlate" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0C2A38"/>
+                <stop offset="100%" stop-color="#13414E"/>
+              </linearGradient>
+
+              <!-- filters -->
+              <filter id="fGlow" x="-60%" y="-60%" width="220%" height="220%">
+                <feGaussianBlur stdDeviation="4" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <filter id="fSoft" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="18"/>
+              </filter>
+
+              <!-- reusable leaf shapes -->
+              <path id="leaf" d="M0 0 C 12 -17 34 -21 54 0 C 34 21 12 17 0 0 Z"/>
+              <path id="leafVein" d="M4 0 C 18 -3 34 -3 48 0"/>
+              <path id="leafSlim" d="M0 0 C 7 -10 21 -12 34 0 C 21 12 7 10 0 0 Z"/>
+            </defs>
+
+            <!-- soft atmosphere -->
+            <g class="sv-bg" aria-hidden="true">
+              <ellipse cx="600" cy="315" rx="520" ry="330" fill="url(#gBgGlow)"/>
+              <g class="orbits">
+                <ellipse class="orbit o1" cx="600" cy="315" rx="468" ry="298"/>
+                <ellipse class="orbit o2" cx="600" cy="315" rx="518" ry="342"/>
+              </g>
+              <g id="stars"></g>
+            </g>
+
+            <!-- ground rings -->
+            <g class="ground" aria-hidden="true">
+              <ellipse cx="600" cy="778" rx="470" ry="70" fill="url(#gGround)"/>
+              <ellipse class="ground-ring" cx="600" cy="780" rx="350" ry="42"/>
+              <ellipse class="ground-ring dashed" cx="600" cy="780" rx="235" ry="27"/>
+            </g>
+
+            <!-- roots + root term chips (grown by script.js) -->
+            <g id="rootSystem" aria-hidden="true"></g>
+
+            <!-- trunk : holographic teal glass with silver rim + flowing sap veins -->
+            <g id="trunk" aria-hidden="true">
+              <path class="trunk-base" d="M 536 762 C 548 730 566 704 573 664 C 579 626 565 594 573 558 C 578 536 586 518 592 500 L 610 500 C 616 518 624 536 629 558 C 637 594 623 626 629 664 C 636 704 654 730 666 762 C 642 776 560 776 536 762 Z" fill="url(#gTrunk)"/>
+              <path d="M 536 762 C 548 730 566 704 573 664 C 579 626 565 594 573 558 C 578 536 586 518 592 500 L 610 500 C 616 518 624 536 629 558 C 637 594 623 626 629 664 C 636 704 654 730 666 762 C 642 776 560 776 536 762 Z" fill="url(#gTrunkShade)"/>
+              <path class="trunk-rim" d="M 610 500 C 616 518 624 536 629 558 C 637 594 623 626 629 664 C 636 704 654 730 666 762"/>
+              <g class="bark">
+                <path d="M 584 540 C 590 592 582 642 590 700"/>
+                <path d="M 600 526 C 604 580 596 640 604 722"/>
+                <path d="M 616 534 C 614 590 622 640 616 690"/>
+                <path class="light" d="M 608 548 C 612 600 606 650 614 706"/>
+              </g>
+              <g class="knots">
+                <ellipse cx="606" cy="682" rx="15" ry="23"/>
+                <ellipse cx="606" cy="682" rx="7" ry="11"/>
+                <ellipse cx="589" cy="614" rx="10" ry="15"/>
+                <ellipse cx="589" cy="614" rx="4.5" ry="7"/>
+              </g>
+              <!-- glow pass: a wider translucent stroke under the crisp veins (replaces the feGaussianBlur filter, which repainted on every frame) -->
+              <g class="trunk-veins glow" aria-hidden="true">
+                <path class="trunk-vein glow" d="M 596 754 C 600 704 588 646 596 586 C 600 556 596 532 600 504"/>
+                <path class="trunk-vein glow" d="M 617 752 C 612 712 622 668 614 624 C 608 596 618 562 612 520" style="animation-delay:-1.3s"/>
+                <path class="trunk-vein glow" d="M 556 754 C 566 722 584 700 588 676" style="animation-delay:-2.1s"/>
+              </g>
+              <g class="trunk-veins">
+                <path class="trunk-vein" d="M 596 754 C 600 704 588 646 596 586 C 600 556 596 532 600 504"/>
+                <path class="trunk-vein" d="M 617 752 C 612 712 622 668 614 624 C 608 596 618 562 612 520" style="animation-delay:-1.3s"/>
+                <path class="trunk-vein" d="M 556 754 C 566 722 584 700 588 676" style="animation-delay:-2.1s"/>
+              </g>
+              <g class="trunk-nodes">
+                <circle cx="596" cy="586" r="3.2"/>
+                <circle cx="614" cy="624" r="2.6"/>
+                <circle cx="596" cy="664" r="2.4"/>
+                <circle cx="588" cy="700" r="2"/>
+              </g>
+            </g>
+
+            <!-- crown : everything here sways as one living head -->
+            <g id="crown" class="crown">
+              <ellipse cx="600" cy="300" rx="420" ry="250" fill="url(#gBgGlow)" opacity=".6" aria-hidden="true"/>
+
+              <!-- soft foliage mass + highlight leaves (script.js) -->
+              <g id="crownMass" aria-hidden="true"></g>
+
+              <!-- branches -->
+              <g id="branches" aria-hidden="true">
+                <path class="branch" stroke-width="24" d="M 590 568 C 566 505 505 478 448 438 C 402 406 362 374 334 332"/>
+                <path class="branch" stroke-width="16" d="M 584 578 C 540 556 486 548 430 530 C 398 520 366 506 340 486"/>
+                <path class="branch" stroke-width="22" d="M 600 572 C 598 492 582 424 570 350 C 562 304 566 264 578 222"/>
+                <path class="branch" stroke-width="22" d="M 612 570 C 640 502 664 436 696 366 C 716 324 744 284 774 240"/>
+                <path class="branch" stroke-width="24" d="M 614 576 C 662 546 706 498 762 456 C 818 412 876 380 928 344"/>
+                <path class="branch" stroke-width="15" d="M 618 584 C 668 588 724 578 778 558 C 800 550 820 540 838 528"/>
+                <g class="twigs">
+                  <path stroke-width="8" d="M 488 470 C 468 440 450 408 440 372"/>
+                  <path stroke-width="8" d="M 548 458 C 534 420 516 384 500 352"/>
+                  <path stroke-width="8" d="M 586 438 C 610 398 628 362 640 322"/>
+                  <path stroke-width="8" d="M 668 438 C 690 404 724 376 760 352"/>
+                  <path stroke-width="8" d="M 730 486 C 752 448 770 416 782 380"/>
+                  <path stroke-width="8" d="M 822 430 C 838 396 846 366 848 336"/>
+                  <path stroke-width="7" d="M 388 394 C 372 362 362 336 358 304"/>
+                  <path stroke-width="7" d="M 630 520 C 612 470 626 430 606 392"/>
+                </g>
+                <g class="branch-hi-layer">
+                  <path class="branch-hi" stroke-width="5" transform="translate(-1.5 -2)" d="M 590 568 C 566 505 505 478 448 438 C 402 406 362 374 334 332"/>
+                  <path class="branch-hi" stroke-width="3.5" transform="translate(-1 -1.5)" d="M 584 578 C 540 556 486 548 430 530 C 398 520 366 506 340 486"/>
+                  <path class="branch-hi" stroke-width="4.5" transform="translate(-1.5 -2)" d="M 600 572 C 598 492 582 424 570 350 C 562 304 566 264 578 222"/>
+                  <path class="branch-hi" stroke-width="4.5" transform="translate(-1.5 -2)" d="M 612 570 C 640 502 664 436 696 366 C 716 324 744 284 774 240"/>
+                  <path class="branch-hi" stroke-width="5" transform="translate(-1.5 -2)" d="M 614 576 C 662 546 706 498 762 456 C 818 412 876 380 928 344"/>
+                  <path class="branch-hi" stroke-width="3.5" transform="translate(-1 -1.5)" d="M 618 584 C 668 588 724 578 778 558 C 800 550 820 540 838 528"/>
+                </g>
+                <g class="sap-layer">
+                  <path class="sap" pathLength="1" d="M 590 568 C 566 505 505 478 448 438 C 402 406 362 374 334 332"/>
+                  <path class="sap" pathLength="1" style="animation-delay:-1.6s" d="M 584 578 C 540 556 486 548 430 530 C 398 520 366 506 340 486"/>
+                  <path class="sap" pathLength="1" style="animation-delay:-2.8s" d="M 600 572 C 598 492 582 424 570 350 C 562 304 566 264 578 222"/>
+                  <path class="sap" pathLength="1" style="animation-delay:-.8s" d="M 612 570 C 640 502 664 436 696 366 C 716 324 744 284 774 240"/>
+                  <path class="sap" pathLength="1" style="animation-delay:-3.6s" d="M 614 576 C 662 546 706 498 762 456 C 818 412 876 380 928 344"/>
+                  <path class="sap" pathLength="1" style="animation-delay:-4.4s" d="M 618 584 C 668 588 724 578 778 558 C 800 550 820 540 838 528"/>
+                </g>
+              </g>
+
+              <!-- foliage layers, hanging vines, fruits, motes : all grown by script.js -->
+              <g id="foliageBack" aria-hidden="true"></g>
+              <g id="vines" aria-hidden="true"></g>
+              <g id="foliageMid" aria-hidden="true"></g>
+              <g id="fruits"></g>
+              <g id="foliageFront" aria-hidden="true" pointer-events="none"></g>
+              <g id="motes" aria-hidden="true" pointer-events="none"></g>
+            </g>
+
+            <!-- root vocabulary chips -->
+            <g id="rootLabels" aria-hidden="true"></g>
+
+            <!-- falling leaves drift above everything -->
+            <g id="fallingLeaves" aria-hidden="true" pointer-events="none"></g>
+          </svg>
+          <figcaption class="tree-note" id="treeHelp">
+            <span><i class="fa-solid fa-arrows-turn-to-dots" aria-hidden="true"></i> Hover = preview &middot; click / Enter = pin &middot; Esc = release</span>
+          </figcaption>
+        </figure>
+
+        <!-- ====================== FRUIT INSPECTOR ====================== -->
+        <aside class="inspector glass" id="inspector" aria-label="Fruit inspector" aria-live="polite">
+          <div class="insp-head">
+            <span class="insp-kicker">Fruit inspector</span>
+            <span class="insp-state" id="inspState">idle</span>
+            <button class="insp-close" id="inspClose" type="button" aria-label="Close project details"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
           </div>
-        </div>
-        <div class="project-body">
-          <h4>Spam Classifier</h4>
-          <p>Sorts messages into spam and ham (not spam). Trained on about 193,850 messages (Not Spam (Ham): 102,159 (52.70%) &, Spam: 91,691 (47.30%)), Train / Test Split: 80% Training (155,080 messages) / 20% Testing (38,770 messages) for testing.</p>
-          <p><strong>My part:</strong> the logic; cleaning the data with NumPy, NLTK and vectorisation; and two models, Multinomial Naive Bayes and Logistic Regression. I used AI to build the UI.</p>
-          <p>An UptoSkills assigned project. I plan to add it to Vault Chat.</p>
-          <div class="project-actions">
-            <a href="https://adhar0226-ship-it.github.io/spam-classifier/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm magnetic"><i class="fa-solid fa-up-right-from-square"></i> Live Demo</a>
-          </div>
-        </div>
-      </article>
+          <div class="insp-body" id="inspBody"></div>
+        </aside>
+      </div>
 
-      <!-- Project 3 --> 
-      <article class="project-card reveal delay-2">
-        <div class="project-thumb">
-          <img src="image/project/vault_chat.webp" alt="Vault Chat" loading="lazy" />
-          <div class="project-overlay">
-            <div class="project-tech">
-              <span>JavaScript</span><span>WebSocket</span><span>UI</span>
-            </div>
-          </div>
-        </div>
-        <div class="project-body">
-          <h4>Vault Chat</h4>
-          <p>A real-time messaging platform featuring password-protected chat rooms, live user presence indicators, and a clean, privacy-focused interface.</p>
-           <p>*Paused - starting again soon*</p>
-        </div>
-      </article>
+      <div class="stage-foot">
+        <p class="stage-foot-text"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Hover for a quick look. Click a fruit to pin it. Click it again, or press Esc, to let it go.</p>
+        <a href="project/index.html" class="btn btn-primary magnetic stage-all-btn"><i class="fa-solid fa-layer-group"></i> Show All Projects</a>
+      </div>
 
-
-      <!-- Project 4 -->
-      <article class="project-card reveal">
-        <div class="project-thumb">
-          <img src="image/project/stypendless.webp" alt="Stypendless" loading="lazy" />
-          <div class="project-overlay">
-            <div class="project-tech">
-              <span>HTML</span><span>CSS</span><span>JavaScript</span><span>Firebase</span>
-            </div>
-          </div>
-        </div>
-        <div class="project-body">
-          <h4>Stypendless</h4>
-          <p>A virtual internship platform offering students self-paced, industry-relevant tasks to develop practical skills and gain hands-on project experience through GitHub-based submissions.</p>
-          <p>*Paused - starting again soon*</p>
-        </div>
-      </article> 
-
-
-      
+      <!-- backdrop for the mobile inspector sheet (inside the stage so it layers under the sheet) -->
+      <div class="sheet-backdrop" id="sheetBackdrop" aria-hidden="true"></div>
     </div>
   </div>
 </section>
+
+<!-- ============================================================
+     PROJECT DATA - THE ONLY PLACE YOU EDIT TO GROW A NEW FRUIT
+     ------------------------------------------------------------
+     TO ADD A PROJECT:
+       1. Copy one whole <article class="project"> ... </article> block below.
+       2. Paste it in the list (order only affects numbering) and edit:
+            data-name    = project name (small label under the logo)
+            data-slug    = anchor id on project/index.html (project-<slug>) (optional)
+            data-logo    = path to the project logo / thumbnail   (optional)
+            data-url     = live website                          (leave "" if none)
+            data-status  = live | paused
+            data-tech    = comma separated technologies
+            data-tagline = optional one-line tagline
+            <p class="pf-desc">   short description
+            <p class="pf-more">   "My part" / "Problem solved" (optional)
+            <p class="pf-extra">  any extra note (optional)
+            <p class="pf-note">   e.g. "Paused - starting again soon." (optional)
+       3. Save. script.js finds the block, picks a free random spot in the
+          canopy and grows the fruit, inspector entry and numbering by itself.
+          No positions, coordinates or layout edits are ever needed.
+     ============================================================ -->
+<div id="project-data" hidden>
+
+  <!-- FRUIT 01 -->
+  <article class="project"
+           data-name="Abhigyan's Portfolio"
+           data-slug="portfolio"
+           data-logo="image/logo/logo.webp"
+           data-url="https://abhigyan-dhar.web.app/"
+           data-status="live"
+           data-tech="HTML, CSS, JS, Firebase"
+           data-tagline="My own place on the internet.">
+    <p class="pf-desc">My own place on the internet: who I am, what I do, and a contact form (Firebase) so people can reach me.</p>
+    <p class="pf-more"><strong>My part:</strong> the logic and workflow. <strong>Problem solved:</strong> it connects me with the world and gives people a direct way to get in touch.</p>
+  </article>
+
+  <!-- FRUIT 02 -->
+  <article class="project"
+           data-name="Vocalpace"
+           data-slug="vocalpace"
+           data-logo="image/logo/vocalpace-logo.webp"
+           data-url="https://vocalpace.web.app"
+           data-status="live"
+           data-tech="HTML, CSS, localStorage"
+           data-tagline="Speaking practice, without the pressure.">
+    <p class="pf-desc">Simple speaking practice for people who want to be fluent in English: self-presentation, voice modulation, tongue twisters and a spin-a-topic challenge. It helped my own public speaking too.</p>
+    <p class="pf-more"><strong>My part:</strong> the logic and keeping it easy to use. <strong>Problem solved:</strong> trust, with no sign-in and data kept in local storage.</p>
+  </article>
+
+  <!-- FRUIT 03 -->
+  <article class="project"
+           data-name="Nowari"
+           data-slug="nowari"
+           data-logo="image/logo/nowari-logo.webp"
+           data-url="https://nowari.web.app"
+           data-status="live"
+           data-tech="Event RSVP"
+           data-tagline="Intelligent RSVP &amp; guest management.">
+    <p class="pf-desc">Hosts are often unsure how many guests will come. Nowari takes RSVPs straight from the guests, and the caterer (vendor) gets the information they need too.</p>
+    <p class="pf-more"><strong>My part:</strong> the logic and workflow. <strong>Problem solved:</strong> similar tools stop at host and guest; adding the vendor means the caterer no longer has to chase the host for numbers.</p>
+  </article>
+
+  <!-- FRUIT 04 -->
+  <article class="project"
+           data-name="Spam Classifier"
+           data-slug="spam-classifier"
+           data-logo="image/logo/spam-classifier-logo.webp"
+           data-url="https://adhar0226-ship-it.github.io/spam-classifier/"
+           data-status="live"
+           data-tech="Python, NLTK, NumPy">
+    <p class="pf-desc">Sorts messages into spam and ham (not spam). Trained on about 193,850 messages - Not Spam (Ham): 102,159 (52.70%), Spam: 91,691 (47.30%) - with an 80% training (155,080) / 20% testing (38,770) split.</p>
+    <p class="pf-more"><strong>My part:</strong> the logic; cleaning the data with NumPy, NLTK and vectorisation; and two models, Multinomial Naive Bayes and Logistic Regression. I used AI to build the UI.</p>
+    <p class="pf-extra">An UptoSkills assigned project. I plan to add it to Vault Chat.</p>
+  </article>
+
+  <!-- FRUIT 05 -->
+  <article class="project"
+           data-name="HisabKiya"
+           data-slug="hisabkiya"
+           data-logo="image/logo/hisabkiya-logo.webp"
+           data-url="https://hisabkiya.web.app"
+           data-status="live"
+           data-tech="Expense Tracker, JavaScript, PWA, Offline"
+           data-tagline="Developer's first choice.">
+    <p class="pf-desc">An expense tracker app that keeps daily income and spending in one clear place. Almost every developer starts with an expense tracker, and this one is mine.</p>
+    <p class="pf-more"><strong>My part:</strong> the logic and workflow. <strong>Problem solved:</strong> it turns scattered spending into a simple, readable record that works online and offline, so you always know where your money went.</p>
+  </article>
+
+  <!-- FRUIT 06 -->
+  <article class="project"
+           data-name="Vault Chat"
+           data-slug="vault-chat"
+           data-logo="image/logo/vaultchat-logo.webp"
+           data-url=""
+           data-status="paused"
+           data-tech="JavaScript, WebSocket, UI"
+           data-tagline="Privacy-focused real-time messaging.">
+    <p class="pf-desc">A real-time messaging platform featuring password-protected chat rooms, live user presence indicators, and a clean, privacy-focused interface.</p>
+    <p class="pf-note">Paused - starting again soon.</p>
+  </article>
+
+  <!-- FRUIT 07 -->
+  <article class="project"
+           data-name="Stypendless"
+           data-slug="stypendless"
+           data-logo="image/logo/stipendless-logo.webp"
+           data-url=""
+           data-status="paused"
+           data-tech="HTML, CSS, JavaScript, Firebase"
+           data-tagline="Virtual internships, self-paced.">
+    <p class="pf-desc">A virtual internship platform offering students self-paced, industry-relevant tasks to develop practical skills and gain hands-on project experience through GitHub-based submissions.</p>
+    <p class="pf-note">Paused - starting again soon.</p>
+  </article>
+
+</div>
 
 <!-- ====================== ABOUT ====================== -->
 <section class="section" id="about">
@@ -1245,7 +1527,7 @@
   <div class="footer-inner">
     <div class="footer-brand">
       <a href="#home" class="brand">
-        <span class="brand-mark"><img src="image/logo/logo.png" alt="logo"></span>
+        <span class="brand-mark"><img src="image/logo/logo.webp" alt="logo"></span>
         <span>Abhigyan Dhar</span>
       </a>
       <p>A perfectionist crafting premium digital experiences through code, AI, and relentless attention to detail.</p>

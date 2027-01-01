@@ -3,15 +3,18 @@
   Sitemap for: https://abhigyan-dhar.web.app/
   Upload to:   /sitemap.xml (same folder as index.html)
 
-  Single-page site: every section (#home, #about, #skills, #timeline, #services,
-  #projects, #gallery, #certifications, #awards, #blog, #contact) lives on the
-  one URL below. Search engines ignore #fragments, so they are not listed as
-  separate entries (doing so would only create duplicates).
+  Pages listed:
+    /          Portfolio landing page. Every section (#home, #projects, #about,
+               #skills, #timeline, #services, #certifications, #awards, #blog,
+               #gallery, #contact) lives on this one URL; search engines ignore
+               #fragments, so they are not listed as separate entries.
+    /project/  "All Projects" page: every project as a card with its preview
+               image, live demo link and description.
 
   404.html is intentionally NOT listed: it carries "noindex" and should never
   be submitted to search engines.
 
-  Images are listed in the order they appear in index.html.
+  Images are listed in the order they appear on each page.
 -->
 <urlset
   xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
@@ -19,27 +22,21 @@
 
   <url>
     <loc>https://abhigyan-dhar.web.app/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2027-01-01</lastmod>
 
-    <!-- Logo (favicon, navbar, footer) -->
+    <!-- Logo (favicon, navbar, footer, and the Portfolio fruit in the Project Tree) -->
     <image:image><image:loc>https://abhigyan-dhar.web.app/image/logo/logo.png</image:loc></image:image>
     <!-- Hero portrait -->
     <image:image><image:loc>https://abhigyan-dhar.web.app/image/person/me.webp</image:loc></image:image>
+    <!-- Project Tree fruit logos -->
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/logo/vocalpace-logo.png</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/logo/nowari-logo.png</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/logo/spam-classifier-logo.png</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/logo/hisabkiya-logo.png</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/logo/vaultchat-logo.png</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/logo/stipendless-logo.png</image:loc></image:image>
     <!-- About -->
     <image:image><image:loc>https://abhigyan-dhar.web.app/image/placeholder/ph1.webp</image:loc></image:image>
-    <!-- Projects -->
-    <image:image><image:loc>https://abhigyan-dhar.web.app/image/project/portfolio.webp</image:loc></image:image>
-    <image:image><image:loc>https://abhigyan-dhar.web.app/image/project/vocalpace.webp</image:loc></image:image>
-    <image:image><image:loc>https://abhigyan-dhar.web.app/image/project/vault_chat.webp</image:loc></image:image>
-    <image:image><image:loc>https://abhigyan-dhar.web.app/image/project/stypendless.webp</image:loc></image:image>
-    <image:image><image:loc>https://abhigyan-dhar.web.app/image/project/nowari.webp</image:loc></image:image>
-    <image:image><image:loc>https://abhigyan-dhar.web.app/image/project/spam_clasifier.webp</image:loc></image:image>
-    <!-- Gallery -->
-    <image:image><image:loc>https://abhigyan-dhar.web.app/image/moment/ws_vibes.webp</image:loc></image:image>
-    <image:image><image:loc>https://abhigyan-dhar.web.app/image/moment/setup.webp</image:loc></image:image>
-    <image:image><image:loc>https://abhigyan-dhar.web.app/image/moment/c_night.webp</image:loc></image:image>
-    <image:image><image:loc>https://abhigyan-dhar.web.app/image/moment/code_coffee.webp</image:loc></image:image>
-    <image:image><image:loc>https://abhigyan-dhar.web.app/image/moment/bts.webp</image:loc></image:image>
     <!-- Certifications -->
     <image:image><image:loc>https://abhigyan-dhar.web.app/image/com_logo/isro.webp</image:loc></image:image>
     <image:image><image:loc>https://abhigyan-dhar.web.app/image/com_logo/google.webp</image:loc></image:image>
@@ -55,6 +52,31 @@
     <image:image><image:loc>https://abhigyan-dhar.web.app/image/com_logo/helsinki.webp</image:loc></image:image>
     <image:image><image:loc>https://abhigyan-dhar.web.app/image/com_logo/maryland.webp</image:loc></image:image>
     <image:image><image:loc>https://abhigyan-dhar.web.app/image/com_logo/nsdc.webp</image:loc></image:image>
+    <!-- Blog -->
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/blog/img1.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/blog/img2.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/blog/img3.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/blog/img4.webp</image:loc></image:image>
+    <!-- Gallery -->
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/moment/ws_vibes.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/moment/setup.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/moment/c_night.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/moment/code_coffee.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/moment/bts.webp</image:loc></image:image>
+  </url>
+
+  <url>
+    <loc>https://abhigyan-dhar.web.app/project/</loc>
+    <lastmod>2027-01-01</lastmod>
+
+    <!-- All Projects page - project preview images -->
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/project/portfolio.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/project/Vocalpace.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/project/nowari.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/project/spam_classifier.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/project/hisabkiya.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/project/vault_chat.webp</image:loc></image:image>
+    <image:image><image:loc>https://abhigyan-dhar.web.app/image/project/stypendless.webp</image:loc></image:image>
   </url>
 
   <!-- writing/ pages are left out until the posts are written -->

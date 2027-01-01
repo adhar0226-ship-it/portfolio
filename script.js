@@ -32,6 +32,10 @@ const scrollFns = [];
   window.addEventListener('resize', run);
 })();
 
+// true only while the wheel-inertia loop is driving the page; read by the particle field so it can
+// drop to every-other-frame redraws for the length of the gesture and keep main-thread frames free
+const scrollPerf = { wheel: false };
+
 /* =========================================================
    2. LOADING SCREEN
    ========================================================= */
@@ -57,7 +61,20 @@ if (!isTouch) {
   const ring = $('.cursor-ring');
   const glow = $('.mouse-glow');
   let mx = window.innerWidth / 2, my = window.innerHeight / 2;
-  let rx = mx, ry = my, gx = mx, gy = my;
+  let rx = mx, ry = my, gx = mx, gy = my, raf = 0;
+
+  // The easing loop only runs while the ring / glow still have to catch up with the pointer.
+  // Once they settle it parks itself, so an idle page costs zero cursor frames per second.
+  const loop = () => {
+    raf = 0;
+    rx += (mx - rx) * 0.18; ry += (my - ry) * 0.18;
+    gx += (mx - gx) * 0.08; gy += (my - gy) * 0.08;
+    const done = Math.abs(mx - rx) < 0.05 && Math.abs(my - ry) < 0.05 && Math.abs(mx - gx) < 0.1 && Math.abs(my - gy) < 0.1;
+    if (done) { rx = mx; ry = my; gx = mx; gy = my; }
+    ring.style.transform = `translate(${rx}px, ${ry}px) translate(-50%, -50%)`;
+    glow.style.transform = `translate(${gx}px, ${gy}px) translate(-50%, -50%)`;
+    if (!done) raf = requestAnimationFrame(loop);
+  };
 
   window.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
@@ -65,19 +82,12 @@ if (!isTouch) {
     pointer.x = mx; pointer.y = my;
     dot.style.transform = `translate(${mx}px, ${my}px) translate(-50%, -50%)`;
     document.body.classList.add('cursor-on');
+    if (!raf) raf = requestAnimationFrame(loop);
   }, { passive: true });
   document.documentElement.addEventListener('mouseleave', () => document.body.classList.remove('cursor-on'));
 
-  (function loop() {
-    rx += (mx - rx) * 0.18; ry += (my - ry) * 0.18;
-    gx += (mx - gx) * 0.08; gy += (my - gy) * 0.08;
-    ring.style.transform = `translate(${rx}px, ${ry}px) translate(-50%, -50%)`;
-    glow.style.transform = `translate(${gx}px, ${gy}px) translate(-50%, -50%)`;
-    requestAnimationFrame(loop);
-  })();
-
   // hover state for interactive elements (delegated, so dynamic nodes work too)
-  const HOVER_SEL = 'a, button, input, textarea, .project-card, .gallery-item, .service-card, .skill-card, .blog-card, .award-card, .cert-card, .soft-skill, .testi-card, .contact-item, .skill-tab, .map-wrap, .rd-hit';
+  const HOVER_SEL = 'a, button, input, textarea, .fruit, .insp-item, .gallery-item, .service-card, .skill-card, .blog-card, .award-card, .cert-card, .soft-skill, .testi-card, .contact-item, .skill-tab, .map-wrap, .rd-hit';
   document.addEventListener('pointerover', (e) => {
     const on = !!(e.target.closest && e.target.closest(HOVER_SEL));
     dot.classList.toggle('hover', on);
@@ -85,47 +95,75 @@ if (!isTouch) {
   }, { passive: true });
 }
 
-/* spotlight position on surfaces */
+/* spotlight position on surfaces (one coalesced write per frame, cached rect) */
 (() => {
-  const SPOT = '.glass, .project-card, .award-card, .blog-card';
+  const SPOT = '.glass, .award-card, .blog-card';
+  let cur = null, rect = null, qx = 0, qy = 0, has = false, raf = 0;
+  const flush = () => {
+    raf = 0;
+    if (!cur || !has) return;
+    if (!rect) rect = cur.getBoundingClientRect();
+    cur.style.setProperty('--mx', (qx - rect.left) + 'px');
+    cur.style.setProperty('--my', (qy - rect.top) + 'px');
+  };
   document.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
     const c = e.target.closest && e.target.closest(SPOT);
-    if (!c) return;
-    const r = c.getBoundingClientRect();
-    c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-    c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    if (!c) { cur = null; has = false; return; }
+    if (c !== cur) { cur = c; rect = null; }
+    qx = e.clientX; qy = e.clientY; has = true;
+    if (!raf) raf = requestAnimationFrame(flush);
   }, { passive: true });
+  scrollFns.push(() => { rect = null; });
 })();
 
 /* =========================================================
    4. PARTICLES (Canvas) - drift away from the cursor
+   (batched drawing: a handful of fills / strokes per frame instead of one per dot and per link)
    ========================================================= */
 (() => {
   const canvas = $('#particles');
   const ctx = canvas.getContext('2d');
-  let w, h;
+  let w = 0, h = 0, raf = 0, running = false;
   const particles = [];
   const COUNT = window.innerWidth < 768 ? 36 : 80;
+  const TAU = Math.PI * 2;
+  const LINK2 = 13000;
 
   function resize() {
     w = canvas.width = window.innerWidth;
     h = canvas.height = window.innerHeight;
   }
-  window.addEventListener('resize', resize);
+  let rz = 0;
+  window.addEventListener('resize', () => {
+    if (rz) return;
+    rz = requestAnimationFrame(() => { rz = 0; resize(); });
+  });
   resize();
 
   for (let i = 0; i < COUNT; i++) {
+    const a = Math.random() * 0.5 + 0.2;
     particles.push({
       x: Math.random() * w, y: Math.random() * h,
       vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3,
-      r: Math.random() * 1.6 + 0.4, a: Math.random() * 0.5 + 0.2
+      r: Math.random() * 1.6 + 0.4,
+      fill: 'rgba(200, 205, 207, ' + (Math.round(a * 20) / 20) + ')'
     });
   }
 
+  const buckets = [[], [], [], [], [], []];
+  let half = false;
   function draw() {
+    raf = 0;
+    if (!running) return;
+    // during the wheel-inertia gesture the slow drifting field redraws on alternate frames only;
+    // nobody can see a 0.2px/frame drift at 30fps, and it frees the main thread at the exact moment it matters
+    if (scrollPerf.wheel && (half = !half)) { raf = requestAnimationFrame(draw); return; }
     ctx.clearRect(0, 0, w, h);
-    particles.forEach(p => {
+    const n = particles.length;
+
+    for (let i = 0; i < n; i++) {
+      const p = particles[i];
       if (!isTouch) {
         const dx = p.x - pointer.x, dy = p.y - pointer.y;
         const d2 = dx * dx + dy * dy;
@@ -137,29 +175,57 @@ if (!isTouch) {
       p.x += p.vx; p.y += p.vy;
       if (p.x < 0 || p.x > w) p.vx *= -1;
       if (p.y < 0 || p.y > h) p.vy *= -1;
+    }
+
+    // dots: grouped by colour so each distinct alpha is one fill call
+    const groups = new Map();
+    for (let i = 0; i < n; i++) {
+      const p = particles[i];
+      let g = groups.get(p.fill);
+      if (!g) { g = []; groups.set(p.fill, g); }
+      g.push(p);
+    }
+    groups.forEach((g, fill) => {
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(200, 205, 207, ${p.a})`;
+      for (let i = 0; i < g.length; i++) {
+        const p = g[i];
+        ctx.moveTo(p.x + p.r, p.y);
+        ctx.arc(p.x, p.y, p.r, 0, TAU);
+      }
+      ctx.fillStyle = fill;
       ctx.fill();
     });
-    for (let i = 0; i < particles.length; i++) {
-      for (let j = i + 1; j < particles.length; j++) {
-        const dx = particles[i].x - particles[j].x;
-        const dy = particles[i].y - particles[j].y;
+
+    // links: six alpha steps, one stroke per step instead of one stroke per pair
+    for (let k = 0; k < 6; k++) buckets[k].length = 0;
+    for (let i = 0; i < n; i++) {
+      const a = particles[i];
+      for (let j = i + 1; j < n; j++) {
+        const b = particles[j];
+        const dx = a.x - b.x, dy = a.y - b.y;
         const d2 = dx * dx + dy * dy;
-        if (d2 < 13000) {
-          ctx.beginPath();
-          ctx.moveTo(particles[i].x, particles[i].y);
-          ctx.lineTo(particles[j].x, particles[j].y);
-          ctx.strokeStyle = `rgba(141, 182, 176, ${0.12 * (1 - d2 / 13000)})`;
-          ctx.lineWidth = 0.6;
-          ctx.stroke();
+        if (d2 < LINK2) {
+          const k = Math.min(5, (6 * (1 - d2 / LINK2)) | 0);
+          buckets[k].push(a.x, a.y, b.x, b.y);
         }
       }
     }
-    requestAnimationFrame(draw);
+    ctx.lineWidth = 0.6;
+    for (let k = 0; k < 6; k++) {
+      const b = buckets[k];
+      if (!b.length) continue;
+      ctx.beginPath();
+      for (let q = 0; q < b.length; q += 4) { ctx.moveTo(b[q], b[q + 1]); ctx.lineTo(b[q + 2], b[q + 3]); }
+      ctx.strokeStyle = 'rgba(141, 182, 176, ' + (0.12 * ((k + 0.5) / 6)).toFixed(4) + ')';
+      ctx.stroke();
+    }
+    raf = requestAnimationFrame(draw);
   }
-  if (!reduceMotion) draw();
+
+  const start = () => { if (running || reduceMotion) return; running = true; if (!raf) raf = requestAnimationFrame(draw); };
+  const stop = () => { running = false; if (raf) { cancelAnimationFrame(raf); raf = 0; } };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else start(); });
+  if (!document.hidden) start();
 })();
 
 /* =========================================================
@@ -221,35 +287,64 @@ const navState = { current: 'home' };
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
   window.matchMedia('(min-width: 960px)').addEventListener('change', (m) => { if (m.matches) setMenu(false); });
 
-  let lastY = window.scrollY;
+  // Section offsets are measured once per layout change and kept in document space, so a scroll
+  // frame only does arithmetic + class toggles that actually changed (no getBoundingClientRect).
+  const tops = new Float64Array(sections.length);
+  let layoutH = 0, viewH = window.innerHeight, geomValid = false;
+  const measure = () => {
+    const sy = window.scrollY;
+    for (let i = 0; i < sections.length; i++) tops[i] = sections[i].getBoundingClientRect().top + sy;
+    geomValid = true;
+  };
+  const invalidate = () => { geomValid = false; layoutH = 0; };
+  window.addEventListener('resize', invalidate);
+  window.addEventListener('load', invalidate);
+  window.addEventListener('portfolio:ready', invalidate);
+  if ('ResizeObserver' in window) new ResizeObserver(invalidate).observe(document.body);
+
+  let lastY = window.scrollY, lastHidden = null, lastScrolled = null, lastBar = '', lastActive = '';
+  const first = sections[0].id, lastId = sections[sections.length - 1].id;
   scrollFns.push(() => {
     const y = window.scrollY;
     const menuOpen = hamburger.classList.contains('open');
+    let hidden = lastHidden === true;
     if (y > 200 && !menuOpen) {
-      if (y > lastY + 4) nav.classList.add('hidden');
-      else if (y < lastY - 4) nav.classList.remove('hidden');
-    } else nav.classList.remove('hidden');
-    nav.classList.toggle('scrolled', y > 30);
+      if (y > lastY + 4) hidden = true;
+      else if (y < lastY - 4) hidden = false;
+    } else hidden = false;
+    if (hidden !== lastHidden) { nav.classList.toggle('hidden', hidden); lastHidden = hidden; }
+    const scrolled = y > 30;
+    if (scrolled !== lastScrolled) { nav.classList.toggle('scrolled', scrolled); lastScrolled = scrolled; }
     lastY = y;
 
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    bar.style.transform = `scaleX(${max > 0 ? clamp(y / max, 0, 1) : 0})`;
+    if (!geomValid) {
+      layoutH = document.documentElement.scrollHeight; viewH = window.innerHeight;
+      measure();
+    }
+    const max = layoutH - viewH;
+    const prog = max > 0 ? clamp(y / max, 0, 1) : 0;
+    const barT = 'scaleX(' + Math.round(prog * 10000) / 10000 + ')';
+    if (barT !== lastBar) { bar.style.transform = barT; lastBar = barT; }
 
     // active section
-    const line = window.innerHeight / 3;
-    let cur = sections[0].id, navCur = sections[0].id;
-    sections.forEach(s => {
-      if (s.getBoundingClientRect().top <= line) {
-        cur = s.id;
-        if (navIds.has(s.id)) navCur = s.id;
+    const line = viewH / 3;
+    let cur = first, navCur = first;
+    for (let i = 0; i < sections.length; i++) {
+      if (tops[i] - y <= line) {
+        const id = sections[i].id;
+        cur = id;
+        if (navIds.has(id)) navCur = id;
       }
-    });
-    if (window.innerHeight + y >= document.documentElement.scrollHeight - 4) {
-      cur = sections[sections.length - 1].id;
+    }
+    if (viewH + y >= layoutH - 4) {
+      cur = lastId;
       navCur = 'contact';
     }
     navState.current = cur;
-    links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + navCur));
+    if (navCur !== lastActive) {
+      lastActive = navCur;
+      links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + navCur));
+    }
   });
   scrollFns.forEach(f => f());
 })();
@@ -438,15 +533,22 @@ const navState = { current: 'home' };
    11. 3D TILT on cards
    ========================================================= */
 if (!isTouch && !reduceMotion) {
-  $$('.project-card, .service-card, .skill-card, .award-card, .blog-card').forEach(card => {
+  $$('.service-card, .skill-card, .award-card, .blog-card').forEach(card => {
+    let r = null, raf = 0, px = 0, py = 0, has = false;
+    card.addEventListener('mouseenter', () => { r = null; });
     card.addEventListener('mousemove', (e) => {
-      const r = card.getBoundingClientRect();
-      const x = e.clientX - r.left, y = e.clientY - r.top;
-      const rx = ((y / r.height) - 0.5) * -6;
-      const ry = ((x / r.width) - 0.5) * 6;
-      card.style.transform = `translateY(-6px) perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg)`;
-    });
-    card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+      px = e.clientX; py = e.clientY; has = true;
+      if (!raf) raf = requestAnimationFrame(() => {
+        raf = 0; if (!has) return;
+        if (!r) r = card.getBoundingClientRect();
+        const x = px - r.left, y = py - r.top;
+        const rx = ((y / r.height) - 0.5) * -6;
+        const ry = ((x / r.width) - 0.5) * 6;
+        card.style.transform = `translateY(-6px) perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+      });
+    }, { passive: true });
+    card.addEventListener('mouseleave', () => { has = false; card.style.transform = ''; });
+    scrollFns.push(() => { r = null; });
   });
 }
 
@@ -455,13 +557,20 @@ if (!isTouch && !reduceMotion) {
    ========================================================= */
 if (!isTouch && !reduceMotion) {
   $$('.magnetic').forEach(btn => {
+    let r = null, raf = 0, px = 0, py = 0, has = false;
+    btn.addEventListener('mouseenter', () => { r = null; });
     btn.addEventListener('mousemove', (e) => {
-      const r = btn.getBoundingClientRect();
-      const x = e.clientX - r.left - r.width / 2;
-      const y = e.clientY - r.top - r.height / 2;
-      btn.style.translate = `${x * 0.2}px ${y * 0.25}px`;
-    });
-    btn.addEventListener('mouseleave', () => { btn.style.translate = ''; });
+      px = e.clientX; py = e.clientY; has = true;
+      if (!raf) raf = requestAnimationFrame(() => {
+        raf = 0; if (!has) return;
+        if (!r) r = btn.getBoundingClientRect();
+        const x = px - r.left - r.width / 2;
+        const y = py - r.top - r.height / 2;
+        btn.style.translate = `${x * 0.2}px ${y * 0.25}px`;
+      });
+    }, { passive: true });
+    btn.addEventListener('mouseleave', () => { has = false; btn.style.translate = ''; });
+    scrollFns.push(() => { r = null; });
   });
 }
 
@@ -519,23 +628,28 @@ $$('.btn').forEach(btn => {
 
 /* =========================================================
    18. PARALLAX (subtle) - uses `translate` so reveal/animations are untouched
+   (eases only while the pointer has actually moved, then parks)
    ========================================================= */
 (() => {
   if (isTouch || reduceMotion) return;
   const portrait = $('#portraitWrap');
   const blobs = $$('.bg-blob');
-  let mx = 0, my = 0, fx = 0, fy = 0;
+  let mx = 0, my = 0, fx = 0, fy = 0, raf = 0;
+  const loop = () => {
+    raf = 0;
+    fx += (mx - fx) * 0.06;
+    fy += (my - fy) * 0.06;
+    const done = Math.abs(mx - fx) < 0.004 && Math.abs(my - fy) < 0.004;
+    if (done) { fx = mx; fy = my; }
+    if (portrait) portrait.style.translate = `${fx * 12}px ${fy * 12}px`;
+    for (let i = 0; i < blobs.length; i++) { const k = (i + 1) * 8; blobs[i].style.translate = `${fx * k}px ${fy * k}px`; }
+    if (!done) raf = requestAnimationFrame(loop);
+  };
   window.addEventListener('mousemove', (e) => {
     mx = (e.clientX / window.innerWidth - 0.5) * 2;
     my = (e.clientY / window.innerHeight - 0.5) * 2;
+    if (!raf) raf = requestAnimationFrame(loop);
   }, { passive: true });
-  (function loop() {
-    fx += (mx - fx) * 0.06;
-    fy += (my - fy) * 0.06;
-    if (portrait) portrait.style.translate = `${fx * 12}px ${fy * 12}px`;
-    blobs.forEach((b, i) => { const k = (i + 1) * 8; b.style.translate = `${fx * k}px ${fy * k}px`; });
-    requestAnimationFrame(loop);
-  })();
 })();
 
 /* =========================================================
@@ -585,18 +699,27 @@ $('#year').textContent = new Date().getFullYear();
     read.setAttribute('x', p + 4); read.setAttribute('y', h - p - 8);
     place(w / 2, h / 2);
   }
+  let rect = null, qx = 0, qy = 0, has = false, raf = 0;
   draw();
-  if ('ResizeObserver' in window) new ResizeObserver(draw).observe(host);
-  else window.addEventListener('resize', draw);
+  if ('ResizeObserver' in window) new ResizeObserver(() => { rect = null; draw(); }).observe(host);
+  else window.addEventListener('resize', () => { rect = null; draw(); });
+  scrollFns.push(() => { rect = null; });
 
-  const move = (e) => {
-    const r = host.getBoundingClientRect();
+  const flush = () => {
+    raf = 0;
+    if (!has) return;
+    if (!rect) rect = host.getBoundingClientRect();
     hud.classList.add('active');
-    place(e.clientX - r.left, e.clientY - r.top);
+    place(qx - rect.left, qy - rect.top);
   };
-  host.addEventListener('pointermove', move);
-  host.addEventListener('pointerdown', move);
-  host.addEventListener('pointerleave', () => hud.classList.remove('active'));
+  // one HUD move per frame, measured from a cached box instead of re-measuring per event
+  const move = (e) => {
+    qx = e.clientX; qy = e.clientY; has = true;
+    if (!raf) raf = requestAnimationFrame(flush);
+  };
+  host.addEventListener('pointermove', move, { passive: true });
+  host.addEventListener('pointerdown', move, { passive: true });
+  host.addEventListener('pointerleave', () => { has = false; hud.classList.remove('active'); });
   host.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') hud.classList.remove('active'); });
 })();
 
@@ -608,14 +731,32 @@ $('#year').textContent = new Date().getFullYear();
   const name = $('#heroName');
   if (!name) return;
   const chars = $$('.char', name);
+  const last = new Array(chars.length).fill(-1);
+  let centers = null, px = 0, py = 0, raf = 0;
+
+  // letter centres are cached: re-measured after scroll / resize, never inside pointermove
+  const measure = () => {
+    centers = chars.map(c => { const r = c.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  };
+  const flush = () => {
+    raf = 0;
+    if (!centers) measure();
+    for (let i = 0; i < chars.length; i++) {
+      const c = centers[i];
+      const d = Math.hypot(px - c[0], py - c[1]);
+      const k = clamp(1 - d / 120, 0, 1).toFixed(3);
+      if (k !== last[i]) { chars[i].style.setProperty('--k', k); last[i] = k; }
+    }
+  };
   name.addEventListener('pointermove', (e) => {
-    chars.forEach(c => {
-      const r = c.getBoundingClientRect();
-      const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
-      c.style.setProperty('--k', clamp(1 - d / 120, 0, 1).toFixed(3));
-    });
+    px = e.clientX; py = e.clientY;
+    if (!raf) raf = requestAnimationFrame(flush);
+  }, { passive: true });
+  name.addEventListener('pointerleave', () => {
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    chars.forEach((c, i) => { if (last[i] !== 0) { c.style.setProperty('--k', 0); last[i] = 0; } });
   });
-  name.addEventListener('pointerleave', () => chars.forEach(c => c.style.setProperty('--k', 0)));
+  scrollFns.push(() => { centers = null; });
 })();
 
 /* =========================================================
@@ -627,20 +768,42 @@ $('#year').textContent = new Date().getFullYear();
   const items = $$('.timeline-item', wrap);
   const svg = svgEl('svg', { class: 'tl-svg', 'aria-hidden': 'true' }, wrap);
   svgEl('line', { class: 'tl-base', x1: 12, x2: 12, y1: 0, y2: '100%' }, svg);
+  // soft glow as a wider translucent stroke (cheaper than an SVG drop-shadow filter that re-rasterises every frame)
+  const glow = svgEl('line', { class: 'tl-glow', x1: 12, x2: 12, y1: 0, y2: '100%', pathLength: 1 }, svg);
   const prog = svgEl('line', { class: 'tl-prog', x1: 12, x2: 12, y1: 0, y2: '100%', pathLength: 1 }, svg);
   const head = svgEl('circle', { class: 'tl-head', cx: 12, cy: 0, r: 5 }, svg);
 
-  const update = () => {
+  // geometry is cached in document space; only invalidated when the layout really changes
+  let top = 0, height = 0, dots = [], reached = [], valid = false, lastDash = -1;
+  const measure = () => {
+    const sy = window.scrollY;
     const r = wrap.getBoundingClientRect();
-    const line = window.innerHeight * 0.55;
-    const p = clamp((line - r.top) / r.height, 0, 1);
-    prog.style.strokeDashoffset = 1 - p;
-    head.setAttribute('cy', (p * r.height).toFixed(1));
-    items.forEach(it => {
-      const d = $('.dot', it).getBoundingClientRect();
-      it.classList.toggle('reached', d.top + 9 < line);
-    });
+    top = r.top + sy; height = r.height;
+    dots = items.map(it => { const d = $('.dot', it).getBoundingClientRect(); return d.top + sy + 9; });
+    reached = items.map(it => it.classList.contains('reached'));
+    valid = true;
   };
+  const update = () => {
+    if (!valid) measure();
+    if (!height) return;
+    const y = window.scrollY, line = window.innerHeight * 0.55;
+    const p = clamp((line - (top - y)) / height, 0, 1);
+    if (Math.abs(p - lastDash) > 0.0002) {
+      lastDash = p;
+      const off = 1 - p;
+      prog.style.strokeDashoffset = off;
+      glow.style.strokeDashoffset = off;
+      head.setAttribute('cy', (p * height).toFixed(1));
+    }
+    for (let i = 0; i < items.length; i++) {
+      const on = dots[i] < line + y;
+      if (on !== reached[i]) { items[i].classList.toggle('reached', on); reached[i] = on; }
+    }
+  };
+  const invalidate = () => { valid = false; };
+  window.addEventListener('resize', invalidate);
+  window.addEventListener('portfolio:ready', invalidate);
+  if ('ResizeObserver' in window) new ResizeObserver(() => { invalidate(); update(); }).observe(wrap);
   scrollFns.push(update);
   update();
 })();
@@ -702,8 +865,12 @@ $('#year').textContent = new Date().getFullYear();
     status.classList.toggle('on', open);
     status.textContent = open ? 'Online now' : 'Away - back 8 AM IST, Mon-Sat';
   };
+  let clockOn = true;
   tick();
-  setInterval(tick, 1000);
+  setInterval(() => { if (clockOn) tick(); }, 1000);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((es) => { clockOn = es[0].isIntersecting; if (clockOn) tick(); }, { threshold: 0.01 }).observe(wrap);
+  }
 
   /* ---- click / tap to ping ---- */
   const ping = (e) => {
@@ -752,7 +919,7 @@ $('#year').textContent = new Date().getFullYear();
     const g = svgEl('g', { class: 'radar-blip' }, blipsG);
     const halo = svgEl('circle', { class: 'halo', r: 3 }, g);
     const core = svgEl('circle', { class: 'core', r: 2.2 }, g);
-    return { g, halo, core, b: 0, since: 999, moved: false };
+    return { g, halo, core, b: 0, since: 999, moved: false, op: -1, r: 0 };
   });
   const place = (bl, bearing) => {
     for (let k = 0; k < 10; k++) {
@@ -774,6 +941,7 @@ $('#year').textContent = new Date().getFullYear();
   const bands = Array.from({ length: 3 }, () => svgEl('rect', { class: 'band' }, fx));
 
   let ang = rnd(0, 360), last = performance.now(), frameN = 0;
+  let lastRot = '', lastBeamOp = '', lastScope = null;
   let inten = 0, target = 0, retarget = 0, peak = 0;
   let burstEnd = 0, nextBurst = last + rnd(2500, 5500);
 
@@ -794,38 +962,49 @@ $('#year').textContent = new Date().getFullYear();
     }
 
     const jit = inten > 0.08 ? (Math.random() - 0.5) * inten * 6 : 0;
-    beam.style.transform = `rotate(${(ang + jit - BEAM_AT).toFixed(2)}deg)`;
-    beam.style.opacity = inten > 0.12 ? (1 - Math.random() * inten * 0.55).toFixed(2) : '1';
-    scope.setAttribute('transform', inten > 0.12 ? `translate(${((Math.random() - 0.5) * inten * 7).toFixed(1)} 0)` : '');
+    const rot = `rotate(${(ang + jit - BEAM_AT).toFixed(2)}deg)`;
+    if (rot !== lastRot) { beam.style.transform = rot; lastRot = rot; }
+    const bop = inten > 0.12 ? (1 - Math.random() * inten * 0.55).toFixed(2) : '1';
+    if (bop !== lastBeamOp) { beam.style.opacity = bop; lastBeamOp = bop; }
+    const jx = inten > 0.12 ? `translate(${((Math.random() - 0.5) * inten * 7).toFixed(1)} 0)` : '';
+    if (jx !== lastScope) { scope.setAttribute('transform', jx); lastScope = jx; }
 
-    // contacts
-    blips.forEach(bl => {
+    // contacts (written only when the displayed value actually changes)
+    for (let i = 0; i < blips.length; i++) {
+      const bl = blips[i];
       const since = (((ang - bl.b) % 360) + 360) % 360;
       if (since < bl.since - 180) bl.moved = false;           // beam just swept it
       bl.since = since;
       const op = Math.exp(-since / 80);
-      bl.core.style.opacity = op.toFixed(3);
-      bl.halo.style.opacity = (op * 0.6).toFixed(3);
-      bl.halo.setAttribute('r', (3 + (since / 360) * 11).toFixed(1));
+      if (Math.abs(op - bl.op) > 0.003) {
+        bl.op = op;
+        bl.core.style.opacity = op.toFixed(3);
+        bl.halo.style.opacity = (op * 0.6).toFixed(3);
+      }
+      const hr = 3 + (since / 360) * 11;
+      if (Math.abs(hr - bl.r) > 0.05) { bl.r = hr; bl.halo.setAttribute('r', hr.toFixed(1)); }
       // quietly relocate while it is dark, so the sky keeps changing
       if (!bl.moved && since > 300 && since < 350 && Math.random() < 0.012) {
         place(bl, (ang - since + 720) % 360);
         bl.moved = true;
       }
-    });
+    }
 
-    // interference layer (~30fps is plenty)
+    // interference layer (~30fps is plenty); idle rects are cleared once instead of rewritten every frame
     if ((frameN++ & 1) === 0) {
       const p = inten * 0.9 + 0.02, w = vis.x1 - vis.x0, h = vis.y1 - vis.y0;
-      for (const n of noise) {
+      for (let i = 0; i < noise.length; i++) {
+        const n = noise[i];
         if (Math.random() < p) {
           n.setAttribute('x', (vis.x0 + Math.random() * w).toFixed(1));
           n.setAttribute('y', (vis.y0 + Math.random() * h).toFixed(1));
           n.setAttribute('width', (1 + Math.random() * 3).toFixed(1));
           n.style.opacity = (Math.random() * (0.25 + inten * 0.7)).toFixed(2);
-        } else n.style.opacity = '0';
+          n._on = true;
+        } else if (n._on) { n.style.opacity = '0'; n._on = false; }
       }
-      for (const b of bands) {
+      for (let i = 0; i < bands.length; i++) {
+        const b = bands[i];
         if (inten > 0.22 && Math.random() < inten * 0.6) {
           const bw = rnd(60, w * 0.9);
           b.setAttribute('x', (vis.x0 + Math.random() * (w - bw)).toFixed(1));
@@ -833,7 +1012,8 @@ $('#year').textContent = new Date().getFullYear();
           b.setAttribute('width', bw.toFixed(1));
           b.setAttribute('height', rnd(0.8, 3.2).toFixed(1));
           b.style.opacity = (rnd(0.05, 0.22) * inten).toFixed(2);
-        } else b.style.opacity = '0';
+          b._on = true;
+        } else if (b._on) { b.style.opacity = '0'; b._on = false; }
       }
     }
   }
@@ -917,37 +1097,112 @@ $('#year').textContent = new Date().getFullYear();
 })();
 /* =========================================================
    27. SMOOTH WHEEL SCROLL (mouse-wheel inertia; touch keeps native momentum)
+   Same curve, easing factor, settle threshold and guards as the original, so the
+   feel is identical. What changed is how cheap every step is:
+   - the wheel listener is a few arithmetic ops: it only moves a target value;
+   - each frame does one eased multiply, one scroll write (skipped when the rounded
+     position did not change) and nothing else, then parks itself the instant the
+     motion settles;
+   - the scroll write never toggles scroll-behavior when the browser supports
+     { behavior: 'instant' } (no style recalc at gesture start/end); older engines
+     fall back to the original inline override;
+   - max scroll depth is cached per gesture instead of re-measured on every tick;
+   - wheels over anything that scrolls on its own (message box, command palette
+     list, inspector sheet, mobile menu) are left to that element;
+   - the gesture yields immediately to every other form of input or scripted scroll:
+     touch, any pointer press / click (nav links, buttons, "back to top", palette),
+     any key press, and any scroll offset the loop did not write itself.
+   Everything else on the page is already idle or cached during these frames, so
+   the loop never becomes the bottleneck that the original was.
    ========================================================= */
 (() => {
   if (isTouch || reduceMotion) return;
   const root = document.documentElement;
-  let target = 0, pos = 0, raf = 0, last = 0;
-  const maxY = () => Math.max(0, root.scrollHeight - window.innerHeight);
+
+  // does this engine understand the explicit 'instant' scroll behavior? (avoids touching inline styles)
+  let instant = false;
+  try { window.scrollTo({ top: window.scrollY, left: 0, behavior: 'instant' }); instant = true; } catch (e) { instant = false; }
+
+  let target = 0, pos = 0, raf = 0, last = 0, maxCached = -1, lastWritten = -1, prevWritten = -1;
+
+  const maxY = () => {
+    if (maxCached < 0) maxCached = Math.max(0, root.scrollHeight - window.innerHeight);
+    return maxCached;
+  };
+  const invalidate = () => { maxCached = -1; };
+  window.addEventListener('resize', invalidate, { passive: true });
+  window.addEventListener('load', invalidate);
+  window.addEventListener('portfolio:ready', invalidate);
+  if ('ResizeObserver' in window) new ResizeObserver(invalidate).observe(document.body);
+
+  // true when an ancestor between the pointer and <body> scrolls vertically on its own
+  const selfScrolls = (node) => {
+    for (let el = node; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+      if (el.nodeType !== 1) continue;
+      if (el.scrollHeight > el.clientHeight + 1) {
+        const oy = getComputedStyle(el).overflowY;
+        if (oy === 'auto' || oy === 'scroll') return true;
+      }
+    }
+    return false;
+  };
+
+  // stop the gesture where it is and hand scrolling back to the browser
+  const stop = () => {
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    scrollPerf.wheel = false;
+    if (!instant) root.style.scrollBehavior = '';
+  };
 
   const frame = (now) => {
+    raf = 0;
+    // if the page sits anywhere other than where this loop last put it (anchor jump, back-to-top,
+    // scrollbar drag, keyboard, other script), the user has taken over: park immediately.
+    // (comparing against the previous write too tolerates engines that report scrollY one frame late)
+    if (lastWritten >= 0) {
+      const sy = window.scrollY;
+      if (Math.abs(sy - lastWritten) > 1.5 && Math.abs(sy - prevWritten) > 1.5) { stop(); lastWritten = prevWritten = -1; return; }
+    }
     const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
     last = now;
     pos += (target - pos) * (1 - Math.pow(0.9, dt * 60));
     if (Math.abs(target - pos) < 0.5) pos = target;
-    window.scrollTo(0, pos);
-    if (pos === target) { raf = 0; root.style.scrollBehavior = ''; return; }
+    const y = Math.round(pos * 100) / 100;
+    if (y !== lastWritten) {
+      prevWritten = lastWritten;
+      lastWritten = y;
+      if (instant) window.scrollTo({ top: pos, left: 0, behavior: 'instant' });
+      else window.scrollTo(0, pos);
+    }
+    if (pos === target) { scrollPerf.wheel = false; if (!instant) root.style.scrollBehavior = ''; lastWritten = prevWritten = -1; return; }
     raf = requestAnimationFrame(frame);
   };
 
   window.addEventListener('wheel', (e) => {
     if (e.defaultPrevented || e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-    if (document.body.classList.contains('menu-open')) return;    // mobile menu / lightbox open
-    if (e.target.closest && e.target.closest('textarea')) return;  // let the message box scroll itself
+    if (document.body.classList.contains('menu-open') || document.body.classList.contains('sheet-open')) return;
+    const t = e.target;
+    if (t && t.nodeType === 1 && (t.closest('textarea') || selfScrolls(t))) return;   // let the element scroll itself
     e.preventDefault();
     if (!raf) {
       pos = target = window.scrollY;
-      root.style.scrollBehavior = 'auto';
+      lastWritten = prevWritten = -1;
+      maxCached = -1;                                              // depth may have changed since the last gesture
+      if (!instant) root.style.scrollBehavior = 'auto';            // our frames are the animation; don't let CSS smooth double-animate
+      scrollPerf.wheel = true;
       last = performance.now();
       raf = requestAnimationFrame(frame);
     }
     const unit = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? window.innerHeight : 1;
     target = clamp(target + e.deltaY * unit, 0, maxY());
   }, { passive: false });
+
+  // yield to every other input path straight away: touch, pointer press (nav anchors, quick-jump,
+  // back-to-top, buttons, text selection), click activation and any key (keyboard scroll, shortcuts)
+  window.addEventListener('touchstart', stop, { passive: true });
+  window.addEventListener('pointerdown', stop, { passive: true });
+  window.addEventListener('click', stop, { capture: true, passive: true });
+  window.addEventListener('keydown', stop, { passive: true });
 })();
 
 /* =========================================================
@@ -1086,19 +1341,6 @@ $('#year').textContent = new Date().getFullYear();
     });
     el.addEventListener('sx:idle', () => { if (!busy) svgEl.pauseAnimations(); });
     el.addEventListener('sx:live', () => { if (!busy) svgEl.unpauseAnimations(); });
-  })();
-
-  /* PROJECTS - a page that assembles itself while a cursor clicks through it */
-  (() => {
-    const sk = (x, y, w, h, i, c = '') => `<rect class="sk ${c}" style="--i:${i}" x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/>`;
-    corner('projects',
-      '<rect class="draw" pathLength="1" x="10" y="12" width="180" height="136" rx="9"/>' +
-      '<path class="draw m" pathLength="1" style="--d:.3s" d="M10 34H190"/>' +
-      '<circle class="f" cx="22" cy="23" r="2.4"/><circle class="ft" cx="31" cy="23" r="2.4"/><circle class="ft" cx="40" cy="23" r="2.4"/>' +
-      sk(54, 19, 100, 8, 0) + sk(22, 44, 98, 9, 1) + sk(22, 58, 70, 5, 2) + sk(22, 67, 34, 13, 3, 'btn') +
-      sk(130, 44, 48, 36, 4) + sk(22, 96, 48, 38, 5) + sk(76, 96, 48, 38, 6) + sk(130, 96, 48, 38, 7) +
-      '<circle class="ring sv thin" cx="39" cy="73" r="8"/>' +
-      '<g class="cur"><path d="M0 0l11 5-4.5 1.6L4.6 11z"/></g>');
   })();
 
   /* GALLERY - aperture that breathes; click to take the shot */
@@ -1294,17 +1536,32 @@ $('#year').textContent = new Date().getFullYear();
   if (RM) return;
   const bg = document.querySelector('.sx-bg svg');
   let px = 0, py = 0, tx = 0, ty = 0, raf = 0;
+  // Section geometry is cached in document space: no getBoundingClientRect on scroll frames.
+  let geom = null;
+  const measureGeom = () => {
+    const sy = window.scrollY;
+    geom = flItems.map(o => {
+      const b = o.sec.getBoundingClientRect();
+      return { o, top: b.top + sy, h: b.height };
+    });
+  };
+  const dropGeom = () => { geom = null; };
+  window.addEventListener('load', dropGeom);
+  window.addEventListener('portfolio:ready', dropGeom);
+  if ('ResizeObserver' in window) new ResizeObserver(dropGeom).observe(document.body);
   const step = () => {
     raf = 0;
     px += (tx - px) * .09; py += (ty - py) * .09;
     if (bg) bg.style.translate = `${f1(px * -14)}px ${f1(py * -10)}px`;
-    const vh = innerHeight, rects = new Map();
-    flItems.forEach(o => {
-      let r = rects.get(o.sec);
-      if (!r) { const b = o.sec.getBoundingClientRect(); r = b.bottom < -300 || b.top > vh + 300 ? null : b.top + b.height / 2 - vh / 2; rects.set(o.sec, r === null ? false : r); }
-      if (r === false || r === null) return;
-      o.el.style.translate = `${f1(px * 10 * o.k * 10)}px ${f1(-r * o.k + py * 10 * o.k * 10)}px`;
-    });
+    const vh = innerHeight, y = scrollY;
+    if (!geom) measureGeom();
+    for (let i = 0; i < geom.length; i++) {
+      const g = geom[i];
+      const top = g.top - y;
+      if (top + g.h < -300 || top > vh + 300) continue;
+      const r = top + g.h / 2 - vh / 2;
+      g.o.el.style.translate = `${f1(px * 10 * g.o.k * 10)}px ${f1(-r * g.o.k + py * 10 * g.o.k * 10)}px`;
+    }
     if (Math.abs(tx - px) > .002 || Math.abs(ty - py) > .002) raf = requestAnimationFrame(step);
   };
   const kick = () => { if (!raf) raf = requestAnimationFrame(step); };
@@ -1408,11 +1665,19 @@ $('#year').textContent = new Date().getFullYear();
   (() => {
     const por = q('#portrait');
     if (!por || TOUCH) return;
+    let r = null, raf = 0, px = 0, py = 0, has = false;
+    por.addEventListener('pointerenter', () => { r = null; });
     por.addEventListener('pointermove', (e) => {
-      const r = por.getBoundingClientRect();
-      por.style.setProperty('--gx', (e.clientX - r.left) + 'px');
-      por.style.setProperty('--gy', (e.clientY - r.top) + 'px');
+      px = e.clientX; py = e.clientY; has = true;
+      if (!raf) raf = requestAnimationFrame(() => {
+        raf = 0; if (!has) return;
+        if (!r) r = por.getBoundingClientRect();
+        por.style.setProperty('--gx', (px - r.left) + 'px');
+        por.style.setProperty('--gy', (py - r.top) + 'px');
+      });
     }, { passive: true });
+    por.addEventListener('pointerleave', () => { has = false; });
+    scrollFns.push(() => { r = null; });
   })();
 
   /* =====================================================
@@ -1497,28 +1762,9 @@ $('#year').textContent = new Date().getFullYear();
      (prepended so :last-child rules on .cert-card keep working)
      ===================================================== */
   (() => {
-    qa('#services .service-card, .project-card, .award-card, .cert-card, .blog-card')
+    qa('#services .service-card, .award-card, .cert-card, .blog-card')
       .forEach((c) => c.prepend(el('i', 'cx-edge')));
     qa('#services .service-card').forEach((c, i) => c.append(el('span', 'cx-idx', pad2(i + 1))));
-  })();
-
-  /* =====================================================
-     9. PROJECTS - browser chrome + status on each thumbnail
-     ===================================================== */
-  (() => {
-    qa('.project-card').forEach((card) => {
-      const th = q('.project-thumb', card); if (!th) return;
-      const a = q('.project-actions a[href]', card);
-      let host = '', live = false;
-      if (a) { try { host = new URL(a.href).host; live = true; } catch (_) {} }
-      if (!live) {
-        const p = qa('.project-body p', card).find((x) => /^\*.+\*$/.test(x.textContent.trim()));
-        host = p ? p.textContent.replace(/\*/g, '').trim().toLowerCase() : (th.parentElement.querySelector('h4')?.textContent || '').toLowerCase();
-      }
-      th.append(el('div', 'cx-chrome',
-        `<span class="cx-dots"><i></i><i></i><i></i></span><span class="cx-url">${esc(host)}</span>` +
-        `${live || card.textContent.includes('Paused') ? `<span class="cx-stat ${live ? 'live' : 'wip'}"><b></b>${live ? 'live' : 'paused'}</span>` : ''}`));
-    });
   })();
 
   /* =====================================================
@@ -1578,10 +1824,6 @@ $('#year').textContent = new Date().getFullYear();
 
     const cmds = secs.map(([id, name, icon]) => ({ label: 'Go to ' + name, icon, tag: 'jump', kw: id, run: go(id) }));
 
-    qa('.project-card').forEach((card) => {
-      const a = q('.project-actions a[href]', card), h = q('h4', card);
-      if (a && h) cmds.push({ label: 'Open ' + h.textContent.trim(), icon: 'fa-solid fa-up-right-from-square', tag: 'project', kw: 'project demo live', run: () => window.open(a.href, '_blank', 'noopener') });
-    });
     [['GitHub', 'fa-brands fa-github'], ['LinkedIn', 'fa-brands fa-linkedin-in']].forEach(([n, icon]) => {
       const a = q(`.hero-socials a[aria-label="${n}"]`);
       if (a) cmds.push({ label: 'Open ' + n, icon, tag: 'link', kw: 'social profile', run: () => window.open(a.href, '_blank', 'noopener') });
@@ -1836,12 +2078,19 @@ $('#year').textContent = new Date().getFullYear();
   (() => {
     const items = qa('.gallery-item');
     if (!TOUCH && !RM) items.forEach((g) => {
+      let r = null, raf = 0, px = 0, py = 0, has = false;
+      g.addEventListener('pointerenter', () => { r = null; });
       g.addEventListener('pointermove', (e) => {
-        const r = g.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-        g.style.transform = `perspective(900px) rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg) translateY(-4px)`;
-      });
-      g.addEventListener('pointerleave', () => { g.style.transform = ''; });
+        px = e.clientX; py = e.clientY; has = true;
+        if (!raf) raf = requestAnimationFrame(() => {
+          raf = 0; if (!has) return;
+          if (!r) r = g.getBoundingClientRect();
+          const x = (px - r.left) / r.width - 0.5, y = (py - r.top) / r.height - 0.5;
+          g.style.transform = `perspective(900px) rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg) translateY(-4px)`;
+        });
+      }, { passive: true });
+      g.addEventListener('pointerleave', () => { has = false; g.style.transform = ''; });
+      scrollFns.push(() => { r = null; });
     });
 
     const lb = q('.lightbox'); if (!lb || !items.length) return;
@@ -2088,4 +2337,836 @@ $('#year').textContent = new Date().getFullYear();
   host.addEventListener('sx:live', start);
   host.addEventListener('sx:idle', () => { cancelAnimationFrame(raf); raf = 0; });
   if (host.classList.contains('live')) start();
+})();
+
+/* =========================================================
+   PROJECT TREE FIG  -  ported from project-tree/tree.js (Part B)
+   Grows the interactive tree figure inside the landing page's
+   #projects section: roots + root chips, foliage, vines, apples
+   built from #project-data, falling leaves, and the hover / pin /
+   tap fruit inspector. Page chrome (loader, cursor, reveal, nav,
+   magnetic, ripple, spotlight, to-top) is handled by script.js.
+   ========================================================= */
+(() => {
+  'use strict';
+
+  const $ = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+  const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const FINE = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const TAU = Math.PI * 2;
+  const NS = 'http://www.w3.org/2000/svg';
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const shuffle = (arr) => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const svgEl = (tag, attrs = {}, parent) => {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) {
+      if (attrs[k] !== undefined && attrs[k] !== null) n.setAttribute(k, attrs[k]);
+    }
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+
+  const svg = $('#treeSvg');
+  const dataHost = $('#project-data');
+  if (!svg || !dataHost) return;
+
+  // Every CSS animation inside the tree pauses while the tree is off screen (see style.css).
+  if ('IntersectionObserver' in window) {
+    const treeSec = svg.closest('section') || svg;
+    new IntersectionObserver((es) => { treeSec.classList.toggle('perf-live', es[0].isIntersecting); }, { threshold: 0.01 }).observe(svg);
+  } else treeSec.classList.add('perf-live');
+
+  const layer = {
+    stars: $('#stars'),
+    roots: $('#rootSystem'),
+    crownMass: $('#crownMass'),
+    foliageBack: $('#foliageBack'),
+    vines: $('#vines'),
+    foliageMid: $('#foliageMid'),
+    fruits: $('#fruits'),
+    foliageFront: $('#foliageFront'),
+    motes: $('#motes'),
+    rootLabels: $('#rootLabels'),
+    falling: $('#fallingLeaves')
+  };
+  const inspector = $('#inspector');
+  const inspBody = $('#inspBody');
+  const inspState = $('#inspState');
+  const inspClose = $('#inspClose');
+  const sheetBackdrop = $('#sheetBackdrop');
+  const desktopMQ = window.matchMedia('(min-width: 1040px)');
+
+  /* ---------- read the repeatable project blocks ---------- */
+  const text = (el) => (el ? el.textContent.trim() : '');
+  const projects = $$('.project', dataHost).map((el) => ({
+    name: el.dataset.name || 'Untitled project',
+    slug: el.dataset.slug || '',
+    logo: el.dataset.logo || '',
+    url: el.dataset.url || '',
+    status: el.dataset.status === 'paused' ? 'paused' : 'live',
+    tech: (el.dataset.tech || '').split(',').map((s) => s.trim()).filter(Boolean),
+    tagline: el.dataset.tagline || '',
+    desc: text($('.pf-desc', el)),
+    more: $('.pf-more', el) ? $('.pf-more', el).innerHTML.trim() : '',
+    extra: text($('.pf-extra', el)),
+    note: text($('.pf-note', el))
+  }));
+  if (!projects.length) return;
+
+
+  const initials = (name) => {
+    const words = String(name).replace(/[^A-Za-z0-9' ]/g, ' ').split(/\s+/).filter(Boolean);
+    if (!words.length) return '?';
+    if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+    return (words[0][0] + words[1][0]).toUpperCase();
+  };
+  const hostOf = (url) => {
+    try { return new URL(url, window.location.href).host.replace(/^www\./, ''); } catch (_) { return ''; }
+  };
+
+  const mobileMQ = window.matchMedia('(max-width: 700px)');
+  let drawRootLabels = () => {};
+
+  /* ---------- static random sky + roots + root vocabulary chips ---------- */
+  (() => {
+    // stars
+    for (let i = 0; i < 42; i++) {
+      const c = svgEl('circle', {
+        class: 'star' + (Math.random() > 0.55 ? ' tw' : ''),
+        cx: rand(40, 1160).toFixed(1), cy: rand(20, 540).toFixed(1),
+        r: rand(0.7, 2.1).toFixed(2), opacity: rand(0.18, 0.6).toFixed(2)
+      }, layer.stars);
+      c.style.setProperty('--d', (-rand(0, 4)).toFixed(2) + 's');
+    }
+
+    // roots - glowing teal/silver lines fanning from the trunk base
+    const roots = [
+      ['M 586 758 C 520 782 448 792 360 826 C 300 848 236 858 168 862', 11],
+      ['M 580 760 C 490 802 388 816 286 862 C 262 872 236 882 206 888', 8],
+      ['M 592 764 C 540 808 480 838 404 872 C 388 880 372 886 352 890', 6.5],
+      ['M 566 766 C 500 774 428 776 360 790', 5],
+      ['M 598 768 C 566 810 520 856 458 884', 4.5],
+      ['M 614 758 C 680 782 752 792 840 826 C 900 848 964 858 1032 862', 11],
+      ['M 620 760 C 710 802 812 816 914 862 C 938 872 964 882 994 888', 8],
+      ['M 608 764 C 660 808 720 838 796 872 C 812 880 828 886 848 890', 6.5],
+      ['M 634 766 C 700 774 772 776 840 790', 5],
+      ['M 602 768 C 634 810 680 856 742 884', 4.5],
+      ['M 556 772 C 512 788 470 806 440 830', 3.2],
+      ['M 644 772 C 688 788 730 806 760 830', 3.2]
+    ];
+    roots.forEach(([d, w], i) => {
+      svgEl('path', { class: 'root', d, 'stroke-width': w, opacity: (1 - i * 0.015).toFixed(2) }, layer.roots);
+      if (i < 10) {
+        svgEl('path', { class: 'root-light', d, 'stroke-width': Math.max(1, w * 0.22), transform: 'translate(0 -2)' }, layer.roots);
+      }
+    });
+    // flowing pulses along the four main roots
+    [roots[0][0], roots[1][0], roots[5][0], roots[6][0]].forEach((d, i) => {
+      const p = svgEl('path', { class: 'root-vein', d, pathLength: 1 }, layer.roots);
+      p.style.animationDelay = (-i * 1.4) + 's';
+    });
+    // root tip nodes
+    [[168, 862], [206, 888], [352, 890], [360, 790], [458, 884], [1032, 862], [994, 888], [848, 890], [840, 790], [742, 884], [440, 830], [760, 830]]
+      .forEach(([x, y], i) => svgEl('circle', { class: 'root-node', cx: x, cy: y, r: i < 2 ? 3.6 : 2.6, opacity: 0.75 - (i % 3) * 0.14 }, layer.roots));
+
+    // root vocabulary chips - two centred rows sitting on the roots.
+    // On small screens they are drawn larger so the root words stay readable.
+    const rows = [
+      ['AI', 'TECH', 'PYTHON', 'ML', 'WIN'],
+      ['HTML', 'CSS', 'JS', 'WEB', 'ACHIEVE']
+    ];
+    drawRootLabels = (big) => {
+      layer.rootLabels.innerHTML = '';
+      const FS = big ? 44 : 19, H = big ? 64 : 34, PAD = 15, GAP = big ? 12 : 13, TICK = big ? 11 : 8;
+      const RX = big ? 15 : 10;
+      const widthOf = (s) => Math.round(s.length * FS * 0.64 + PAD * 2 + TICK + 8);
+      rows.forEach((row, r) => {
+        const ws = row.map(widthOf);
+        const total = ws.reduce((a, b) => a + b, 0) + GAP * (row.length - 1);
+        let x = 600 - total / 2;
+        const cy = big ? (r === 0 ? 790 : 858) : (r === 0 ? 806 : 850);
+        row.forEach((word, i) => {
+          const w = ws[i];
+          const g = svgEl('g', { class: 'root-chip' }, layer.rootLabels);
+          svgEl('rect', { class: 'chip-bg', x: x.toFixed(1), y: cy - H / 2, width: w, height: H, rx: RX }, g);
+          svgEl('rect', { class: 'chip-tick', x: (x + PAD).toFixed(1), y: cy - TICK / 2, width: TICK, height: TICK, rx: 2 }, g);
+          const t = svgEl('text', {
+            class: 'chip-text', x: (x + PAD + TICK + 8).toFixed(1), y: cy + FS * 0.35, textLength: w - PAD * 2 - TICK - 8,
+            lengthAdjust: 'spacing'
+          }, g);
+          t.style.fontSize = FS + 'px';
+          t.textContent = word;
+          x += w + GAP;
+        });
+      });
+    };
+    drawRootLabels(mobileMQ.matches);
+  })();
+
+  /* ---------- foliage, vines, motes (regenerated on every placement) ---------- */
+  const CANOPY = { cx: 600, cy: 288, rx: 478, ry: 276 };
+  const pointInCanopy = (minR = 0, maxR = 1) => {
+    const a = Math.random() * TAU;
+    const rr = Math.sqrt(rand(minR * minR, maxR * maxR));
+    return { x: CANOPY.cx + Math.cos(a) * rr * CANOPY.rx, y: CANOPY.cy + Math.sin(a) * rr * CANOPY.ry, a };
+  };
+  const clearOfTrunk = (x, y) => !(Math.abs(x - 600) < 112 && y > 505);
+
+  function growLeaves(group, count, opts) {
+    const fills = opts.fills;
+    for (let i = 0; i < count; i++) {
+      let pt, guard = 0;
+      do { pt = pointInCanopy(opts.minR, opts.maxR); guard++; } while (!clearOfTrunk(pt.x, pt.y) && guard < 30);
+      const scale = rand(opts.minS, opts.maxS);
+      const deg = (pt.a * 180) / Math.PI + rand(-55, 55) + (opts.bias || 0);
+      const g = svgEl('g', {
+        transform: `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)}) rotate(${deg.toFixed(1)})`,
+        opacity: rand(opts.minO, opts.maxO).toFixed(2)
+      }, group);
+      const fill = pick(fills);
+      svgEl('use', { href: '#leaf', transform: `scale(${scale.toFixed(2)})`, fill }, g);
+      if (opts.veins && scale > 0.62) {
+        svgEl('use', { href: '#leafVein', transform: `scale(${scale.toFixed(2)})`, fill: 'none', stroke: 'rgba(5,22,31,.4)', 'stroke-width': 2.2, 'stroke-linecap': 'round' }, g);
+      }
+    }
+  }
+
+  function drawCrownMass() {
+    layer.crownMass.innerHTML = '';
+    // radial-gradient blobs only (no blur filter) so the swaying crown stays smooth on low-end phones
+    const mass = svgEl('g', {}, layer.crownMass);
+    for (let i = 0; i < 24; i++) {
+      let pt, guard = 0;
+      do { pt = pointInCanopy(0, 0.86); guard++; } while (!clearOfTrunk(pt.x, pt.y - 36) && guard < 20);
+      svgEl('ellipse', {
+        cx: pt.x.toFixed(1), cy: (pt.y - 6).toFixed(1),
+        rx: rand(78, 136).toFixed(1), ry: rand(58, 102).toFixed(1),
+        fill: 'url(#gCrownMass)', opacity: rand(0.26, 0.5).toFixed(2)
+      }, mass);
+    }
+  }
+
+  const VINE_ANCHORS = [
+    [350, 344], [392, 402], [344, 484], [432, 527], [468, 466], [502, 356], [548, 458],
+    [580, 236], [566, 300], [598, 424], [640, 322], [670, 440], [696, 370], [758, 354],
+    [772, 248], [782, 384], [822, 428], [848, 340], [878, 388], [920, 352], [778, 554], [838, 526]
+  ];
+  function growVines() {
+    layer.vines.innerHTML = '';
+    const anchors = shuffle(VINE_ANCHORS).slice(0, 14);
+    anchors.forEach(([ax, ay]) => {
+      const len = rand(74, 152);
+      const dir = Math.random() > 0.5 ? 1 : -1;
+      const ex = ax + dir * rand(4, 20), ey = ay + len;
+      const d = `M ${ax} ${ay} C ${ax + dir * 22} ${ay + len * 0.32}, ${ax - dir * 24} ${ay + len * 0.66}, ${ex} ${ey}`;
+      const g = svgEl('g', { class: 'vine' }, layer.vines);
+      g.style.setProperty('--ox', ax + 'px');
+      g.style.setProperty('--oy', ay + 'px');
+      g.style.setProperty('--dur', rand(5.2, 8.6).toFixed(2) + 's');
+      g.style.setProperty('--delay', (-rand(0, 6)).toFixed(2) + 's');
+      g.style.setProperty('--amp', rand(1.6, 3.4).toFixed(2) + 'deg');
+
+      svgEl('circle', { class: 'vine-halo', cx: ex, cy: ey, r: 13, opacity: 0.5 }, g);
+      svgEl('path', { class: 'vine-line', d }, g);
+      const pulse = svgEl('path', { class: 'vine-pulse', d, pathLength: 1 }, g);
+      pulse.style.setProperty('--pd', (-rand(0, 4.8)).toFixed(2) + 's');
+      // a couple of slim leaves riding the vine
+      const nLeaves = 2 + (Math.random() > 0.5 ? 1 : 0);
+      for (let i = 0; i < nLeaves; i++) {
+        const t = rand(0.28, 0.94);
+        const lx = ax + dir * 22 * t + (ex - ax - dir * 22 * t) * t;
+        const ly = ay + len * t;
+        const side = Math.random() > 0.5 ? 1 : -1;
+        const lg = svgEl('g', { transform: `translate(${(lx + side * 3).toFixed(1)} ${ly.toFixed(1)}) rotate(${(side > 0 ? 22 : 158) + rand(-18, 18)} )` }, g);
+        svgEl('use', { href: '#leafSlim', transform: `scale(${rand(0.5, 0.78).toFixed(2)})`, fill: pick(['url(#gLeafB)', 'url(#gLeafD)', 'url(#gLeafA)']), opacity: rand(0.72, 0.95).toFixed(2) }, lg);
+      }
+      svgEl('circle', { class: 'vine-dew', cx: ex, cy: ey, r: rand(2.4, 3.8).toFixed(1) }, g);
+    });
+  }
+
+  function growMotes() {
+    layer.motes.innerHTML = '';
+    for (let i = 0; i < 20; i++) {
+      const pt = pointInCanopy(0.15, 0.95);
+      const c = svgEl('circle', { class: 'mote', cx: pt.x.toFixed(1), cy: pt.y.toFixed(1), r: rand(1.4, 3.1).toFixed(1) }, layer.motes);
+      c.style.setProperty('--dur', rand(6, 11).toFixed(1) + 's');
+      c.style.setProperty('--delay', (-rand(0, 9)).toFixed(2) + 's');
+      c.style.setProperty('--dx', rand(-10, 10).toFixed(1) + 'px');
+    }
+  }
+
+  function growStaticFoliage() {
+    layer.foliageBack.innerHTML = '';
+    layer.foliageMid.innerHTML = '';
+    layer.foliageFront.innerHTML = '';
+    layer.vines.innerHTML = '';
+    layer.motes.innerHTML = '';
+    drawCrownMass();
+    growLeaves(layer.foliageBack, 92, { minR: 0, maxR: 0.95, minS: 0.74, maxS: 1.3, fills: ['url(#gLeafC)', 'url(#gLeafC)', 'url(#gLeafA)', 'url(#gLeafB)'], minO: 0.5, maxO: 0.9, veins: true });
+    growLeaves(layer.foliageMid, 54, { minR: 0.2, maxR: 1.0, minS: 0.56, maxS: 0.94, fills: ['url(#gLeafB)', 'url(#gLeafA)', 'url(#gLeafD)', 'url(#gLeafC)'], minO: 0.72, maxO: 0.96, veins: true });
+    growVines();
+    layer.foliageFront.innerHTML = '';
+    growMotes();
+  }
+
+  // Foreground leaves are placed AFTER the fruit positions are known, and only
+  // where they cannot cover an apple, its logo plate or its name.
+  function drawFrontLeaves(placed) {
+    layer.foliageFront.innerHTML = '';
+    const fills = ['url(#gLeafD)', 'url(#gLeafB)', 'url(#gLeafA)'];
+    let added = 0, tries = 0;
+    while (added < 22 && tries < 800) {
+      tries++;
+      const pt = pointInCanopy(0.5, 1.03);
+      if (!clearOfTrunk(pt.x, pt.y)) continue;
+      let blocked = false;
+      for (const f of placed) {
+        const dx = (pt.x - f.x) / (0.8 * f.s);
+        const dy = (pt.y - f.y - 0.05 * f.s) / (0.9 * f.s);
+        if (dx * dx + dy * dy < 1) { blocked = true; break; }
+      }
+      if (blocked) continue;
+      const scale = rand(0.46, 0.74);
+      const deg = (pt.a * 180) / Math.PI + rand(-55, 55);
+      const g = svgEl('g', {
+        transform: `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)}) rotate(${deg.toFixed(1)})`,
+        opacity: rand(0.82, 0.98).toFixed(2)
+      }, layer.foliageFront);
+      svgEl('use', { href: '#leaf', transform: `scale(${scale.toFixed(2)})`, fill: pick(fills) }, g);
+      added++;
+    }
+  }
+
+  /* ---------- fruit artwork ---------- */
+  const APPLE_D = 'M 0 -32 C -10 -46 -32 -50 -44 -36 C -60 -18 -59 12 -48 31 C -40 45 -25 55 -11 49 C -6 47 -2 44 0 44 C 2 44 6 47 11 49 C 25 55 40 45 48 31 C 59 12 60 -18 44 -36 C 32 -50 10 -46 0 -32 Z';
+  const PLATE = { x: -26, y: -30, w: 52, h: 52, rx: 12.5 };
+  const fruitDefs = svgEl('defs', { id: 'fruitDefs' });
+  svg.insertBefore(fruitDefs, svg.firstChild);
+
+  let fruitSeq = 0;
+  const fruitNodes = [];
+  let lastPlacement = [];
+  let lastScale = 0;
+
+  function nameFontSize(name) {
+    const n = name.length;
+    if (n > 18) return 8.0;
+    if (n > 14) return 8.6;
+    if (n > 10) return 9.2;
+    return 9.8;
+  }
+
+  function makeFruit(p, i, total, pos, defsParent) {
+    const k = pos.s / 100;
+    const clipId = `plateClip-${fruitSeq++}`;
+    const cp = svgEl('clipPath', { id: clipId }, defsParent);
+    svgEl('rect', { x: PLATE.x, y: PLATE.y, width: PLATE.w, height: PLATE.h, rx: PLATE.rx }, cp);
+
+    const g = svgEl('g', { class: 'fruit' + (p.status === 'paused' ? ' is-paused' : ''), 'data-index': i, tabindex: 0, role: 'button', 'aria-pressed': 'false' }, layer.fruits);
+    g.setAttribute('transform', `translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)}) rotate(${pos.rot.toFixed(2)}) scale(${k.toFixed(4)})`);
+    g.setAttribute('aria-label', `${p.name}, fruit ${i + 1} of ${total}. ${p.tech.join(', ')}.${p.status === 'paused' ? ' Paused.' : ' Live.'}`);
+    g.style.setProperty('--bob', (-rand(0, 7)).toFixed(2) + 's');
+    g.style.setProperty('--bdur', rand(6.2, 9.2).toFixed(2) + 's');
+
+    const bob = svgEl('g', { class: 'fruit-bob' }, g);
+    const inner = svgEl('g', { class: 'fruit-inner' }, bob);
+
+    // halo, ping, HUD
+    svgEl('ellipse', { class: 'fruit-halo', cx: 0, cy: -4, rx: 84, ry: 78, fill: 'url(#gHalo)' }, inner);
+    svgEl('circle', { class: 'fruit-ping', cx: 0, cy: -2, r: 62 }, inner);
+    const hud = svgEl('g', { class: 'fruit-hud' }, inner);
+    ['M -60 -44 V -58 H -46', 'M 46 -58 H 60 V -44', 'M -60 40 V 54 H -46', 'M 46 54 H 60 V 40'].forEach((d) => {
+      svgEl('path', { class: 'hud-corner', d }, hud);
+    });
+    const idT = svgEl('text', { class: 'fruit-id', x: -60, y: -64 }, hud);
+    idT.textContent = String(i + 1).padStart(2, '0');
+
+    // body
+    const body = svgEl('g', { class: 'fruit-body' }, inner);
+    svgEl('path', { d: APPLE_D, fill: 'url(#gApple)' }, body);
+    svgEl('path', { d: APPLE_D, fill: 'url(#gAppleShade)' }, body);
+    svgEl('path', { class: 'apple-rim', d: APPLE_D }, body);
+    svgEl('ellipse', { class: 'apple-gloss', cx: -45, cy: -13, rx: 5.2, ry: 13.5, transform: 'rotate(24 -45 -13)' }, body);
+
+    // stem + leaf
+    svgEl('path', { d: 'M 0 -32 C -1 -44 3 -55 9 -62', fill: 'none', stroke: 'url(#gStem)', 'stroke-width': 5.4, 'stroke-linecap': 'round' }, body);
+    const leafG = svgEl('g', { class: 'fruit-leaf-group' }, body);
+    svgEl('path', { d: 'M 6 -52 C 16 -70 38 -75 51 -64 C 41 -48 20 -44 6 -52 Z', fill: 'url(#gLeafFruit)' }, leafG);
+    svgEl('path', { d: 'M 12 -54 C 24 -58 37 -63 46 -64', fill: 'none', stroke: 'rgba(6,26,36,.42)', 'stroke-width': 1.4, 'stroke-linecap': 'round' }, leafG);
+
+    // logo plate: clipped rounded square, never overflows
+    svgEl('rect', { x: PLATE.x, y: PLATE.y, width: PLATE.w, height: PLATE.h, rx: PLATE.rx, fill: 'url(#gPlate)' }, body);
+    const fb = svgEl('text', { class: 'fruit-fallback', x: 0, y: 7, 'text-anchor': 'middle', 'font-size': 21 }, body);
+    fb.textContent = initials(p.name);
+
+    if (p.logo) {
+      const img = svgEl('image', {
+        x: PLATE.x, y: PLATE.y, width: PLATE.w, height: PLATE.h,
+        preserveAspectRatio: 'xMidYMid slice',
+        'clip-path': `url(#${clipId})`,
+        class: 'fruit-logo'
+      }, body);
+      img.addEventListener('error', () => img.remove());
+      img.setAttribute('href', p.logo);
+    }
+    svgEl('rect', { x: PLATE.x, y: PLATE.y, width: PLATE.w, height: PLATE.h, rx: PLATE.rx, fill: 'none', stroke: 'rgba(208,238,232,.42)', 'stroke-width': 1.3 }, body);
+
+    // small, quiet name under the logo
+    const nameT = svgEl('text', { class: 'fruit-name', x: 0, y: 41, 'text-anchor': 'middle', 'font-size': nameFontSize(p.name) }, body);
+    nameT.textContent = p.name;
+
+    // generous invisible hit target
+    svgEl('ellipse', { class: 'fruit-hit', cx: 0, cy: -6, rx: 60, ry: 62 }, inner);
+
+    return g;
+  }
+
+  /* ---------- random, overlap-free placement ---------- */
+  const PLACE = { cx: 600, cy: 288, rx: 482, ry: 294, top: 0.74, side: 0.6, bottom: 0.55 };
+  const MIN_S = 88;
+
+  function tryPlace(order, s, tries) {
+    const out = [];
+    const rxH = PLACE.side * s;
+    const xLim = PLACE.rx - rxH - 6;
+    const yMin = Math.max(PLACE.cy - PLACE.ry + PLACE.top * s + 12, PLACE.top * s + 15);
+    const yMax = PLACE.cy + PLACE.ry - PLACE.bottom * s;
+    const yC = (yMin + yMax) / 2, yR = (yMax - yMin) / 2;
+    for (const idx of order) {
+      let ok = false, best = null, bestPen = Infinity;
+      for (let t = 0; t < tries; t++) {
+        const a = Math.random() * TAU, rr = Math.sqrt(Math.random());
+        const x = PLACE.cx + Math.cos(a) * rr * xLim;
+        const y = yC + Math.sin(a) * rr * yR;
+        // keep the trunk corridor clear
+        if (y > 466 && Math.abs(x - 600) < 118 + 0.28 * s) continue;
+        let pen = 0;
+        for (const f of out) {
+          const dx = x - f.x, dy = y - f.y;
+          const d = Math.hypot(dx / (0.56 * (s + f.s)), dy / (0.59 * (s + f.s)));
+          if (d < 1.045) pen = Math.max(pen, 1.045 - d);
+        }
+        if (pen === 0) { out.push({ index: idx, x, y, s, rot: rand(-7, 7) }); ok = true; break; }
+        if (pen < bestPen) { bestPen = pen; best = { index: idx, x, y, s, rot: rand(-7, 7) }; }
+      }
+      if (!ok) {
+        if (best && bestPen <= 0.13) out.push(best);
+        else return null;
+      }
+    }
+    return out;
+  }
+
+  function placeAll(order) {
+    let s = 144;
+    for (let attempt = 0; attempt < 18 && s >= MIN_S; attempt++) {
+      const res = tryPlace(order, s, 1500);
+      if (res) return res;
+      s *= 0.955;
+    }
+    // last resort: greedy with smallest allowed size and a mildly soft collision
+    const res = tryPlace(order, MIN_S, 4000);
+    if (res) return res;
+    const out = [];
+    for (const idx of order) {
+      let best = null, bestPen = Infinity;
+      for (let t = 0; t < 6000; t++) {
+        const a = Math.random() * TAU, rr = Math.sqrt(Math.random());
+        const x = PLACE.cx + Math.cos(a) * rr * (PLACE.rx - 0.6 * MIN_S - 6);
+        const y = 300 + Math.sin(a) * rr * (PLACE.ry - 0.55 * MIN_S - 14);
+        if (y > 466 && Math.abs(x - 600) < 118 + 0.28 * MIN_S) continue;
+        let pen = 0;
+        for (const f of out) pen = Math.max(pen, 1.045 - Math.hypot((x - f.x) / (0.56 * (MIN_S + f.s)), (y - f.y) / (0.59 * (MIN_S + f.s))));
+        if (pen < bestPen) { bestPen = pen; best = { index: idx, x, y, s: MIN_S, rot: rand(-7, 7) }; if (pen <= 0) break; }
+      }
+      out.push(best);
+    }
+    return out;
+  }
+
+  /* ---------- inspector state ---------- */
+  const state = { pinned: null, preview: null };
+
+  // The inspector lives in the stage grid on desktop. On small screens the pinned
+  // sheet and its backdrop are re-parented to <body> so they escape the stage's
+  // stacking context and layer above the fixed nav / cursor chrome.
+  const inspHome = inspector.parentNode;
+  const inspNext = inspector.nextSibling;
+  const backdropHome = sheetBackdrop ? sheetBackdrop.parentNode : null;
+  function syncSheet() {
+    const pinned = state.pinned !== null;
+    const mobile = !desktopMQ.matches;
+    const open = pinned && mobile;
+    if (open) {
+      if (sheetBackdrop && sheetBackdrop.parentNode !== document.body) document.body.append(sheetBackdrop);
+      if (inspector.parentNode !== document.body) document.body.append(inspector);
+    } else {
+      if (sheetBackdrop && backdropHome && sheetBackdrop.parentNode !== backdropHome) backdropHome.append(sheetBackdrop);
+      if (inspector.parentNode !== inspHome) inspHome.insertBefore(inspector, inspNext && inspNext.parentNode === inspHome ? inspNext : null);
+    }
+    if (open) void inspector.offsetWidth; // let the sheet transition run after being re-parented
+    inspector.classList.toggle('open', open);
+    if (sheetBackdrop) sheetBackdrop.classList.toggle('show', open);
+    document.body.classList.toggle('sheet-open', open);
+  }
+
+  function setPinned(i) {
+    state.pinned = (state.pinned === i) ? null : i;
+    state.preview = null;
+    render();
+  }
+  function clearAll() {
+    if (state.pinned === null && state.preview === null) return;
+    state.pinned = null;
+    state.preview = null;
+    render();
+  }
+  function setPreview(i) {
+    if (!FINE || state.pinned !== null) return;
+    if (state.preview === i) return;
+    state.preview = i;
+    render();
+  }
+  function clearPreview(i) {
+    if (state.preview === null) return;
+    if (i !== undefined && state.preview !== i) return;
+    state.preview = null;
+    render();
+  }
+
+  function fillLogo(box, p) {
+    box.textContent = '';
+    if (p.logo) {
+      const img = document.createElement('img');
+      img.alt = '';
+      img.loading = 'lazy';
+      img.addEventListener('error', () => {
+        img.remove();
+        const s = document.createElement('span');
+        s.textContent = initials(p.name);
+        box.append(s);
+      });
+      img.src = p.logo;
+      box.append(img);
+    } else {
+      const s = document.createElement('span');
+      s.textContent = initials(p.name);
+      box.append(s);
+    }
+  }
+
+  function renderEmpty() {
+    inspBody.innerHTML = '';
+    const wrap = document.createElement('div');
+    wrap.className = 'insp-empty';
+    wrap.innerHTML = `<div class="insp-empty-ico"><i class="fa-solid fa-apple-whole" aria-hidden="true"></i></div>
+      <h3>Pick a fruit</h3>
+      <p>${FINE ? 'Hover a fruit for a quick look, click it to pin the details here.' : 'Tap any apple on the tree to pin its story, stack and live link here.'}</p>`;
+    const list = document.createElement('div');
+    list.className = 'insp-list';
+    const head = document.createElement('div');
+    head.className = 'insp-list-h';
+    head.innerHTML = `<span>All fruits</span><b>${String(projects.length).padStart(2, '0')}</b>`;
+    list.append(head);
+    projects.forEach((p, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'insp-item';
+      b.dataset.index = String(i);
+      const num = document.createElement('span'); num.className = 'ii-num'; num.textContent = String(i + 1).padStart(2, '0');
+      const nm = document.createElement('span'); nm.className = 'ii-name'; nm.textContent = p.name;
+      const dot = document.createElement('i'); dot.className = 'ii-dot ' + p.status; dot.setAttribute('aria-hidden', 'true');
+      b.append(num, nm, dot);
+      b.addEventListener('click', () => { state.pinned = i; state.preview = null; render(); });
+      list.append(b);
+    });
+    wrap.append(list);
+    inspBody.append(wrap);
+  }
+
+  function renderActive(i) {
+    const p = projects[i];
+    const pinned = state.pinned === i;
+    inspBody.innerHTML = '';
+    const wrap = document.createElement('div');
+    wrap.className = 'insp-active';
+
+    const top = document.createElement('div');
+    top.className = 'insp-top';
+    const logo = document.createElement('div');
+    logo.className = 'insp-logo';
+    fillLogo(logo, p);
+    const titles = document.createElement('div');
+    titles.className = 'insp-titles';
+    const nm = document.createElement('div');
+    nm.className = 'insp-name';
+    nm.textContent = p.name;
+    titles.append(nm);
+    if (p.tagline) {
+      const tl = document.createElement('div');
+      tl.className = 'insp-tagline';
+      tl.textContent = p.tagline;
+      titles.append(tl);
+    }
+    const st = document.createElement('div');
+    st.className = 'insp-status ' + p.status;
+    const b = document.createElement('b');
+    st.append(b, document.createTextNode(p.status === 'paused' ? 'Paused - starting again soon' : 'Live demo available'));
+    titles.append(st);
+    top.append(logo, titles);
+    wrap.append(top);
+
+    const addP = (cls, html, asHTML) => {
+      if (!html) return;
+      const el = document.createElement('p');
+      el.className = cls;
+      if (asHTML) el.innerHTML = html; else el.textContent = html;
+      wrap.append(el);
+    };
+    addP('insp-desc', p.desc, false);
+    addP('insp-more', p.more, true);
+    addP('insp-extra', p.extra, false);
+    if (p.note) addP('insp-note', p.note, false);
+
+    if (p.tech.length) {
+      const tech = document.createElement('div');
+      tech.className = 'insp-tech';
+      p.tech.forEach((t) => { const s = document.createElement('span'); s.textContent = t; tech.append(s); });
+      wrap.append(tech);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'insp-actions';
+    if (p.url) {
+      const a = document.createElement('a');
+      a.className = 'btn btn-primary btn-sm';
+      a.href = p.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.innerHTML = '<i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i> Open Live Demo';
+      actions.append(a);
+    } else {
+      const span = document.createElement('span');
+      span.className = 'btn btn-ghost btn-sm';
+      span.style.opacity = '.7';
+      span.style.cursor = 'default';
+      span.innerHTML = '<i class="fa-solid fa-pause" aria-hidden="true"></i> Paused - starting again soon';
+      actions.append(span);
+    }
+    const all = document.createElement('a');
+    all.className = 'btn btn-ghost btn-sm';
+    all.href = 'project/index.html#project-' + (p.slug || slug(p.name));
+    all.innerHTML = '<i class="fa-solid fa-layer-group" aria-hidden="true"></i> All projects';
+    actions.append(all);
+    wrap.append(actions);
+
+    const meta = document.createElement('div');
+    meta.className = 'insp-meta';
+    const m1 = document.createElement('span'); m1.innerHTML = `Fruit <b>${String(i + 1).padStart(2, '0')} / ${String(projects.length).padStart(2, '0')}</b>`;
+    const m2 = document.createElement('span');
+    m2.innerHTML = p.url ? `<b>${hostOf(p.url)}</b>` : `<b>${p.status}</b>`;
+    const m3 = document.createElement('span');
+    m3.textContent = pinned ? 'pinned' : 'preview';
+    meta.append(m1, m2, m3);
+    wrap.append(meta);
+
+    inspBody.append(wrap);
+  }
+
+  function slug(name) {
+    return String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+  }
+
+  function render() {
+    const pinned = state.pinned;
+    fruitNodes.forEach((f) => {
+      const isPin = pinned === f.index;
+      f.node.classList.toggle('is-pinned', isPin);
+      f.node.classList.toggle('is-preview', pinned === null && state.preview === f.index);
+      f.node.setAttribute('aria-pressed', isPin ? 'true' : 'false');
+    });
+    svg.classList.toggle('has-pin', pinned !== null);
+    inspector.classList.toggle('pinned', pinned !== null);
+
+    const active = pinned !== null ? pinned : state.preview;
+    if (active !== null && projects[active]) {
+      inspState.textContent = pinned !== null ? 'pinned' : 'preview';
+      inspState.className = 'insp-state ' + (pinned !== null ? 'pinned' : projects[active].status);
+      renderActive(active);
+    } else {
+      inspState.textContent = 'idle';
+      inspState.className = 'insp-state';
+      renderEmpty();
+    }
+    syncSheet();
+  }
+
+  /* ---------- grow (or re-grow) the fruits ---------- */
+  function rebuildFruits() {
+    layer.fruits.innerHTML = '';
+    fruitDefs.innerHTML = '';
+    fruitNodes.length = 0;
+    growStaticFoliage();
+
+    const order = shuffle(projects.map((_, i) => i));
+    const placed = placeAll(order) || [];
+    // keep array ordered by project index so fruitNodes[i] is project i
+    const byIndex = new Map(placed.map((f) => [f.index, f]));
+    lastPlacement = placed;
+    lastScale = placed.length ? placed[0].s : 0;
+    drawFrontLeaves(placed);
+
+    projects.forEach((p, i) => {
+      const pos = byIndex.get(i) || { x: 600, y: 300, s: 110, rot: 0 };
+      const node = makeFruit(p, i, projects.length, pos, fruitDefs);
+      fruitNodes[i] = { node, index: i };
+
+      node.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setPinned(i);
+      });
+      node.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'touch') return;
+        setPreview(i);
+      });
+      node.addEventListener('pointerleave', (e) => {
+        if (e.pointerType === 'touch') return;
+        clearPreview(i);
+      });
+      node.addEventListener('focus', () => { setPreview(i); });
+      node.addEventListener('blur', () => { clearPreview(i); });
+      node.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+          e.preventDefault();
+          setPinned(i);
+        }
+      });
+    });
+
+    if (state.pinned !== null && !projects[state.pinned]) state.pinned = null;
+    render();
+  }
+
+  /* ---------- events: sheet, backdrop, Esc, empty canvas ---------- */
+  if (inspClose) inspClose.addEventListener('click', () => { state.pinned = null; state.preview = null; render(); });
+  if (sheetBackdrop) sheetBackdrop.addEventListener('click', () => { state.pinned = null; render(); });
+  svg.addEventListener('click', (e) => {
+    const t = e.target;
+    if (t && t.closest && t.closest('.fruit')) return;
+    if (state.pinned !== null) { state.pinned = null; render(); }
+    else if (state.preview !== null) { state.preview = null; render(); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (state.pinned !== null) { state.pinned = null; render(); }
+    else if (state.preview !== null) { state.preview = null; render(); }
+  });
+
+  /* ---------- regenerate when crossing a layout breakpoint ---------- */
+  const onBP = () => {
+    state.preview = null;
+    drawRootLabels(mobileMQ.matches);
+    rebuildFruits();
+  };
+  if (desktopMQ.addEventListener) {
+    desktopMQ.addEventListener('change', onBP);
+    mobileMQ.addEventListener('change', onBP);
+  } else if (desktopMQ.addListener) {
+    desktopMQ.addListener(onBP);
+    mobileMQ.addListener(onBP);
+  }
+
+  // touch-first devices get tap wording in the captions
+  if (!FINE) {
+    const cap = $('#treeHelp');
+    if (cap) cap.innerHTML = '<span><i class="fa-solid fa-hand-pointer" aria-hidden="true"></i> Tap a fruit to inspect &middot; tap again or tap the backdrop to release</span>';
+    const foot = $('.stage-foot-text');
+    if (foot) foot.innerHTML = '<i class="fa-solid fa-circle-info" aria-hidden="true"></i> Tap a fruit to pin its details. Tap it again, or tap the backdrop, to release it.';
+  }
+
+  /* ---------- falling leaves (continuous, palette gradients only) ---------- */
+  (() => {
+    if (RM || !layer.falling) return;
+    const MAX = 11;
+    const leaves = [];
+    const fills = ['url(#gLeafB)', 'url(#gLeafD)', 'url(#gLeafA)', 'url(#gLeafC)', 'url(#gLeafB)'];
+    const spawn = (prewarm) => {
+      const a = Math.random() * TAU, rr = Math.sqrt(Math.random()) * 0.92;
+      const g = svgEl('g', { class: 'fall-leaf', opacity: 0 }, layer.falling);
+      svgEl('use', { href: '#leafSlim', fill: pick(fills), transform: `translate(-17 -5) scale(${rand(0.5, 0.9).toFixed(2)})` }, g);
+      const life = rand(6.5, 10.5);
+      leaves.push({
+        g, life,
+        t: prewarm ? -rand(0.2, 5) : 0,
+        x0: CANOPY.cx + Math.cos(a) * rr * 430,
+        y0: CANOPY.cy + Math.sin(a) * rr * 235 - 30,
+        x: 0, y: 0,
+        vy: rand(20, 38),
+        amp: rand(16, 46), freq: rand(0.45, 0.95), phase: rand(0, TAU),
+        rot: rand(0, 360), vr: rand(-60, 60), drift: rand(-20, 20)
+      });
+    };
+    for (let i = 0; i < 5; i++) spawn(true);
+
+    let last = 0, acc = 0, inView = false, onScreen = !document.hidden, raf = 0;
+
+    const frame = (ts) => {
+      raf = 0;
+      if (!inView || !onScreen) { last = 0; return; }
+      if (!last) { last = ts; raf = requestAnimationFrame(frame); return; }
+      const dt = Math.min(0.05, (ts - last) / 1000);
+      last = ts;
+
+      acc += dt;
+      const gap = 0.62;
+      while (acc > gap) {
+        acc -= gap;
+        if (leaves.length < MAX) spawn(false);
+      }
+      if (acc > gap) acc = 0;
+
+      for (let i = leaves.length - 1; i >= 0; i--) {
+        const l = leaves[i];
+        l.t += dt;
+        l.y = l.y0 + l.vy * l.t;
+        l.x = l.x0 + Math.sin(l.t * l.freq * Math.PI + l.phase) * l.amp + l.drift * l.t;
+        l.rot += l.vr * dt;
+        const fadeIn = Math.min(1, Math.max(0, l.t / 0.9));
+        const fadeOut = Math.min(1, Math.max(0, (l.life - l.t) / 1.3));
+        const op = Math.min(fadeIn, fadeOut) * 0.85;
+        if (l.t > 0) {
+          l.g.setAttribute('transform', `translate(${l.x.toFixed(1)} ${l.y.toFixed(1)}) rotate(${l.rot.toFixed(1)})`);
+          l.g.setAttribute('opacity', op.toFixed(2));
+        }
+        if (l.t > l.life || l.y > 915) {
+          l.g.remove();
+          leaves.splice(i, 1);
+        }
+      }
+      raf = requestAnimationFrame(frame);
+    };
+    // run only while the tree is actually on screen; the loop is parked otherwise
+    const sync = () => {
+      if (inView && onScreen) { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
+      else if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    };
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => { inView = entries[0].isIntersecting; sync(); }, { threshold: 0.02 }).observe(svg);
+    } else inView = true;
+    document.addEventListener('visibilitychange', () => { onScreen = !document.hidden; sync(); });
+    sync();
+  })();
+
+  /* ---------- go ---------- */
+  rebuildFruits();
 })();
